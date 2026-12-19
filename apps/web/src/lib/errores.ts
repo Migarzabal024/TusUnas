@@ -1,0 +1,40 @@
+function extraerMensaje(error: unknown): string {
+  if (error instanceof Error) return error.message
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    const mensaje = (error as { message: unknown }).message
+    if (typeof mensaje === 'string') return mensaje
+  }
+  return typeof error === 'string' ? error : ''
+}
+
+/** Convierte errores de Supabase y de la base en mensajes para la persona. */
+export function traducirError(error: unknown): string {
+  const mensaje = extraerMensaje(error)
+  const m = mensaje.toLowerCase()
+
+  // Funciones de la base (supabase/migrations)
+  if (m.includes('ya_tiene_negocio')) return 'Tu cuenta ya tiene un negocio creado.'
+  if (m.includes('slug_en_uso')) return 'Ese enlace ya está en uso. Probá con otro.'
+  if (m.includes('slug_reservado')) return 'Ese enlace no está disponible. Probá con otro.'
+  if (m.includes('slug_invalido')) return 'El enlace solo puede tener letras, números y guiones (de 3 a 40 caracteres).'
+  if (m.includes('nombre_invalido')) return 'El nombre debe tener entre 2 y 80 caracteres.'
+  if (m.includes('no_autenticado')) return 'Tu sesión venció. Ingresá de nuevo.'
+
+  // Supabase Auth
+  if (m.includes('token has expired') || m.includes('otp_expired') || m.includes('invalid')) {
+    if (m.includes('email address') || m.includes('format')) return 'El email no es válido.'
+    return 'El código es incorrecto o ya venció. Pedí uno nuevo.'
+  }
+  if (m.includes('rate limit') || m.includes('you can only request this after') || m.includes('too many')) {
+    return 'Hiciste demasiados intentos. Esperá un momento y probá de nuevo.'
+  }
+  if (m.includes('captcha')) return 'No se pudo verificar que no sos un robot. Probá de nuevo.'
+  if (m.includes('unable to validate email')) return 'El email no es válido.'
+
+  // Red
+  if (m.includes('failed to fetch') || m.includes('networkerror') || m.includes('load failed')) {
+    return 'No hay conexión con el servidor. Revisá tu internet.'
+  }
+
+  return 'Ocurrió un error inesperado. Probá de nuevo.'
+}

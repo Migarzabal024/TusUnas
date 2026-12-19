@@ -1,0 +1,49 @@
+# Configuración para desarrollo local con "supabase start".
+# En el proyecto de la nube estos mismos valores se cargan desde el panel
+# (ver README, paso 3). Si la CLI se queja de alguna clave, ejecutá
+# "supabase init" en otra carpeta y copiá solo los bloques [auth.email*].
+
+project_id = "turnos"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = false
+max_frequency = "60s"
+otp_length = 6
+otp_expiry = 600
+
+# Los dos correos que pueden salir al ingresar: usuario nuevo (confirmation)
+# y usuario existente (magic_link). Ambos muestran el código de 6 dígitos.
+[auth.email.template.confirmation]
+subject = "Tu código para ingresar a Turnos"
+content_path = "./supabase/templates/codigo.html"
+
+[auth.email.template.magic_link]
+subject = "Tu código para ingresar a Turnos"
+content_path = "./supabase/templates/codigo.html"
+
+[inbucket]
+enabled = true
+port = 54324
