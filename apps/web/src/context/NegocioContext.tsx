@@ -12,6 +12,8 @@ interface NegocioValue {
   cargando: boolean
   error: string | null
   recargar: () => Promise<void>
+  /** Vuelve a leer el negocio sin mostrar la pantalla de carga (no desmonta nada). */
+  refrescar: () => Promise<void>
 }
 
 const NegocioContext = createContext<NegocioValue | null>(null)
@@ -55,9 +57,15 @@ export function NegocioProvider({ children }: { children: ReactNode }) {
     setCargando(false)
   }, [])
 
+  const refrescar = useCallback(async () => {
+    const r = await consultarNegocio()
+    setNegocio(r.negocio)
+    setError(r.error)
+  }, [])
+
   const value = useMemo<NegocioValue>(
-    () => ({ negocio, cargando, error, recargar }),
-    [negocio, cargando, error, recargar],
+    () => ({ negocio, cargando, error, recargar, refrescar }),
+    [negocio, cargando, error, recargar, refrescar],
   )
 
   return <NegocioContext.Provider value={value}>{children}</NegocioContext.Provider>

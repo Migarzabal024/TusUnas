@@ -13,3 +13,4 @@ for f in supabase/migrations/*.sql; do
   psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$f"
 done
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/aislamiento.sql
+psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/etapa2.sql

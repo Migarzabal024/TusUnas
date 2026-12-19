@@ -8,6 +8,16 @@ describe('traducirError', () => {
     expect(traducirError({ message: 'slug_reservado' })).toMatch(/no está disponible/)
   })
 
+  it('traduce los códigos de la etapa 2', () => {
+    expect(traducirError({ message: 'falta_contacto' })).toMatch(/WhatsApp/)
+    expect(traducirError({ message: 'falta_servicio' })).toMatch(/al menos un servicio/)
+    expect(traducirError({ message: 'publicada_sin_servicios' })).toMatch(/necesita al menos un servicio/)
+    expect(
+      traducirError({ message: 'duplicate key value violates unique constraint "servicios_nombre_activo_unico"' }),
+    ).toMatch(/con ese nombre/)
+    expect(traducirError({ message: 'new row violates row-level security policy' })).toMatch(/permiso/)
+  })
+
   it('traduce errores de código de ingreso', () => {
     expect(traducirError(new Error('Token has expired or is invalid'))).toMatch(/código/)
   })

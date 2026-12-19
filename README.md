@@ -1,7 +1,7 @@
 # TusUñas — plataforma de gestión de turnos para profesionales
 
-Estado: **Etapa 1 — Base: acceso, negocios y aislamiento**.
-Alcance, reglas y requisitos: [`docs/etapa-1.md`](docs/etapa-1.md).
+Estado: **Etapa 2 — Configuración inicial, servicios y publicación de la página**.
+Alcance, reglas y requisitos: [`docs/etapa-1.md`](docs/etapa-1.md) y [`docs/etapa-2.md`](docs/etapa-2.md).
 Diseño general: [`docs/documento-tecnico.md`](docs/documento-tecnico.md) (con capturas en `docs/capturas/`).
 Demo interactiva con datos de ejemplo (no usa la base real): abrir [`demo/index.html`](demo/index.html) en el navegador.
 
@@ -17,12 +17,22 @@ docs/                     Especificación de cada etapa
 .github/workflows/ci.yml  Integración continua
 ```
 
-## Qué incluye esta etapa
+## Qué incluye
+
+**Etapa 2** (servicios y página pública):
+
+- Asistente de 3 pasos: datos del negocio (descripción, WhatsApp, modalidades), servicios y publicación.
+- Servicios con duración, tiempo extra y precio: se agregan, editan, quitan (se desactivan) y restauran.
+- Publicar y despublicar la página. La clienta la ve sin sesión en `/{enlace}`.
+- Marca TusUñas en toda la aplicación.
+- Pruebas: 104 comprobaciones en SQL (etapas 1 y 2) y 53 en la app.
+
+**Etapa 1** (base):
 
 - Ingreso y registro con código de 6 dígitos por email (sin contraseña).
 - Crear el negocio (nombre y enlace único) en una sola operación segura.
 - Cada profesional ve y modifica **solo** su negocio (seguridad por filas).
-- Pruebas automáticas que lo demuestran (51 comprobaciones en SQL, 11 en la app).
+- Pruebas automáticas que lo demuestran.
 
 ## Puesta en marcha (todo gratis)
 
@@ -36,7 +46,8 @@ docs/                     Especificación de cada etapa
 1. En Supabase: **New project** (plan Free). Guardá la contraseña de la base.
 2. Abrí **SQL Editor → New query**, pegá el contenido completo de
    `supabase/migrations/20261217000000_base_negocios.sql` y ejecutalo (**Run**).
-   Debe terminar con "Success".
+   Debe terminar con "Success". Después hacé lo mismo, **en este orden**, con
+   `supabase/migrations/20261219000000_servicios_y_publicacion.sql` (etapa 2).
 
    (Alternativa con la CLI: `supabase link --project-ref TU_REF` y `supabase db push`.)
 
@@ -107,7 +118,7 @@ PGUSER=postgres supabase/tests/run_local.sh
 ```
 
 El script crea una base temporal, simula lo mínimo de Supabase, aplica las
-migraciones y corre `supabase/tests/aislamiento.sql`. Imprime `ok - …` por cada
+migraciones y corre `supabase/tests/aislamiento.sql` y `supabase/tests/etapa2.sql`. Imprime `ok - …` por cada
 comprobación y termina con `TODAS LAS PRUEBAS PASARON`.
 
 Para correr las mismas pruebas contra un proyecto real de Supabase (recomendado
@@ -132,6 +143,22 @@ Con el proyecto real configurado:
 - [ ] Recargar la página mantiene la sesión.
 - [ ] **Salir** vuelve a la pantalla de ingreso.
 - [ ] Con otro email, ese usuario no ve el negocio del primero.
+
+## Lista de verificación manual de la etapa 2 (requisito V35)
+
+Con el proyecto real y las dos migraciones aplicadas:
+
+- [ ] Con un negocio nuevo, la aplicación lleva al asistente ("Paso 1 de 3").
+- [ ] Paso 1: un WhatsApp inválido muestra un aviso; uno válido se muestra como `+54 9 11 5555-1111`.
+- [ ] Paso 2: no se puede seguir sin servicios. Agregás uno con duración y precio.
+- [ ] Un segundo servicio con el mismo nombre se rechaza.
+- [ ] Paso 3: la vista previa muestra tu negocio y el botón "Consultar por WhatsApp" abre tu chat.
+- [ ] "Publicar mi página" lleva al panel, que dice "Publicada".
+- [ ] En una ventana de incógnito, `http://localhost:5173/TU-ENLACE` muestra la página sin pedir ingreso.
+- [ ] Servicios → Editar cambia el precio; Quitar lo mueve a "Servicios que ya no ofrezco"; Restaurar lo devuelve.
+- [ ] Con la página publicada, quitar el último servicio muestra un aviso y no lo permite.
+- [ ] Mi página → Despublicar: el enlace de incógnito muestra "No encontramos esta página".
+- [ ] Con otro email, ese usuario no ve los servicios del primero.
 
 ## Convenciones para las próximas etapas
 

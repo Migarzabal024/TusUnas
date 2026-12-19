@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
-import { Aviso, Boton, Cargando, Pantalla, Tarjeta } from '../components/ui'
+import { Aviso, Boton, Cargando, Pantalla, Tarjeta, Marca } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useNegocio } from '../context/NegocioContext'
 import { traducirError } from '../lib/errores'
@@ -90,7 +90,9 @@ export function CrearNegocio() {
 
   return (
     <Pantalla>
-      <h1 className="mb-6 text-center text-2xl font-bold text-marca">Turnos</h1>
+      <h1 className="mb-6 text-center">
+        <Marca tamano="grande" />
+      </h1>
       <Tarjeta>
         <form onSubmit={crear} className="space-y-4" noValidate>
           <div>
@@ -112,7 +114,7 @@ export function CrearNegocio() {
               maxLength={80}
               value={nombre}
               onChange={(e) => alCambiarNombre(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-3 text-base focus:border-marca focus:outline-none focus:ring-2 focus:ring-marca/30"
+              className="w-full rounded-xl border border-linea px-3 py-3 text-base focus:border-marca focus:outline-none focus:ring-2 focus:ring-marca/30"
               placeholder="Uñas de Carito"
             />
           </div>
@@ -134,12 +136,12 @@ export function CrearNegocio() {
                 setSlug(limpiarSlugEscrito(e.target.value))
               }}
               aria-describedby="slug-ayuda"
-              className="w-full rounded-lg border border-slate-300 px-3 py-3 text-base focus:border-marca focus:outline-none focus:ring-2 focus:ring-marca/30"
+              className="w-full rounded-xl border border-linea px-3 py-3 text-base focus:border-marca focus:outline-none focus:ring-2 focus:ring-marca/30"
               placeholder="unas-de-carito"
             />
             <p id="slug-ayuda" aria-live="polite" className="mt-1 min-h-5 text-sm">
               {estadoSlug === 'verificando' && <span className="text-slate-500">Verificando…</span>}
-              {estadoSlug === 'ok' && <span className="text-teal-700">✓ {MENSAJES_SLUG.ok}</span>}
+              {estadoSlug === 'ok' && <span className="text-marca-oscuro">✓ {MENSAJES_SLUG.ok}</span>}
               {estadoSlug && estadoSlug !== 'ok' && estadoSlug !== 'verificando' && (
                 <span className="text-red-700">{MENSAJES_SLUG[estadoSlug]}</span>
               )}

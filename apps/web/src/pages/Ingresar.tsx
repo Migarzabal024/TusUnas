@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
-import { Aviso, Boton, Pantalla, Tarjeta } from '../components/ui'
+import { Aviso, Boton, Pantalla, Tarjeta, Marca } from '../components/ui'
 import { Turnstile } from '../components/Turnstile'
 import { useAuth } from '../context/AuthContext'
 import { env } from '../lib/env'
@@ -95,7 +95,9 @@ export function Ingresar() {
 
   return (
     <Pantalla>
-      <h1 className="mb-6 text-center text-2xl font-bold text-marca">Turnos</h1>
+      <h1 className="mb-6 text-center">
+        <Marca tamano="grande" />
+      </h1>
       <Tarjeta>
         {paso === 'email' ? (
           <form onSubmit={pedirCodigo} className="space-y-4" noValidate>
@@ -117,7 +119,7 @@ export function Ingresar() {
                 autoFocus
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-3 text-base focus:border-marca focus:outline-none focus:ring-2 focus:ring-marca/30"
+                className="w-full rounded-xl border border-linea px-3 py-3 text-base focus:border-marca focus:outline-none focus:ring-2 focus:ring-marca/30"
                 placeholder="tu@email.com"
               />
             </div>
@@ -151,7 +153,7 @@ export function Ingresar() {
                 autoFocus
                 value={codigo}
                 onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-3 text-center text-2xl tracking-[0.5em] focus:border-marca focus:outline-none focus:ring-2 focus:ring-marca/30"
+                className="w-full rounded-xl border border-linea px-3 py-3 text-center text-2xl tracking-[0.5em] focus:border-marca focus:outline-none focus:ring-2 focus:ring-marca/30"
                 placeholder="······"
               />
             </div>

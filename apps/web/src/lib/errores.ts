@@ -18,6 +18,18 @@ export function traducirError(error: unknown): string {
   if (m.includes('slug_reservado')) return 'Ese enlace no está disponible. Probá con otro.'
   if (m.includes('slug_invalido')) return 'El enlace solo puede tener letras, números y guiones (de 3 a 40 caracteres).'
   if (m.includes('nombre_invalido')) return 'El nombre debe tener entre 2 y 80 caracteres.'
+  if (m.includes('falta_contacto')) return 'Para publicar, cargá tu número de WhatsApp.'
+  if (m.includes('falta_servicio')) return 'Para publicar, cargá al menos un servicio.'
+  if (m.includes('publicada_sin_servicios')) {
+    return 'Tu página está publicada y necesita al menos un servicio. Agregá otro antes de quitar este, o despublicá la página.'
+  }
+  if (m.includes('servicios_nombre_activo_unico')) return 'Ya tenés un servicio con ese nombre.'
+  if (m.includes('demasiados_servicios')) return 'Llegaste al máximo de servicios. Quitá alguno que ya no ofrezcas.'
+  if (m.includes('contacto_whatsapp')) return 'El número de WhatsApp no es válido.'
+  if (m.includes('sin_negocio')) return 'Tu cuenta todavía no tiene un negocio.'
+  if (m.includes('row-level security') || m.includes('permission denied')) {
+    return 'No tenés permiso para hacer eso.'
+  }
   if (m.includes('no_autenticado')) return 'Tu sesión venció. Ingresá de nuevo.'
 
   // Supabase Auth

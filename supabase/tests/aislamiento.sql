@@ -91,12 +91,14 @@ select tests.ok(
   ),
   'anon y PUBLIC no tienen permisos sobre ninguna tabla de public');
 
+-- Etapa 2 (S9): la única función que anon puede ejecutar es pagina_publica.
 select tests.ok(
   not exists (
     select 1 from information_schema.routine_privileges
     where routine_schema = 'public' and grantee in ('anon', 'PUBLIC')
+      and routine_name <> 'pagina_publica'
   ),
-  'anon y PUBLIC no pueden ejecutar ninguna función de public');
+  'anon y PUBLIC no pueden ejecutar ninguna función de public salvo pagina_publica');
 
 select tests.ok(
   not has_table_privilege('authenticated', 'public.negocios', 'insert')
