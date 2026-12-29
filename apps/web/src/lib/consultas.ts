@@ -4,6 +4,8 @@ import { traducirError } from './errores'
 import { COLUMNAS_SERVICIO } from './servicios'
 import type { Servicio } from './servicios'
 import { supabase } from './supabase'
+import { COLUMNAS_TURNO } from './turnos'
+import type { Turno } from './turnos'
 
 /** Servicios del negocio del usuario (la RLS filtra), activos y quitados. */
 export async function consultarServicios(): Promise<{ servicios: Servicio[] | null; error: string | null }> {
@@ -36,4 +38,17 @@ export async function consultarBloqueos(): Promise<{ bloqueos: Bloqueo[] | null;
     .returns<Bloqueo[]>()
   if (error) return { bloqueos: null, error: traducirError(error) }
   return { bloqueos: data, error: null }
+}
+
+/** Turnos del negocio del usuario. Antes marca como vencido lo que ya no se puede responder. */
+export async function consultarTurnos(): Promise<{ turnos: Turno[] | null; error: string | null }> {
+  const marcar = await supabase.rpc('actualizar_turnos')
+  if (marcar.error) return { turnos: null, error: traducirError(marcar.error) }
+  const { data, error } = await supabase
+    .from('turnos')
+    .select(COLUMNAS_TURNO)
+    .order('inicio', { ascending: true })
+    .returns<Turno[]>()
+  if (error) return { turnos: null, error: traducirError(error) }
+  return { turnos: data, error: null }
 }

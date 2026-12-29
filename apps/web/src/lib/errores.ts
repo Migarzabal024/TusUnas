@@ -25,6 +25,18 @@ export function traducirError(error: unknown): string {
   if (m.includes('publicada_sin_servicios')) {
     return 'No podés quitar tu último servicio mientras la página está publicada. Despublicala primero o agregá otro servicio.'
   }
+  if (m.includes('horario_no_disponible')) return 'Ese horario ya no está disponible. Elegí otro.'
+  if (m.includes('datos_invalidos')) return 'Revisá tu nombre y tu teléfono.'
+  if (m.includes('demasiados_pendientes')) {
+    return 'Esta profesional tiene muchos pedidos sin responder. Probá de nuevo más tarde.'
+  }
+  if (m.includes('demasiados_pedidos')) {
+    return 'Hiciste demasiados pedidos de turno. Esperá a que te respondan o probá más tarde.'
+  }
+  if (m.includes('turno_vencido')) return 'Ese pedido ya venció: pasó el tiempo para responderlo.'
+  if (m.includes('turno_no_pendiente')) return 'Ese pedido ya fue respondido.'
+  if (m.includes('turno_no_existe')) return 'No encontramos ese turno.'
+  if (m.includes('horario_ocupado')) return 'Ese horario acaba de ser tomado. Elegí otro.'
   if (m.includes('falta_horario')) return 'Para habilitar tu agenda cargá al menos un horario de atención.'
   if (m.includes('agenda_sin_horarios')) {
     return 'No podés quitar tu último horario con la agenda habilitada. Agregá otro primero o pausá la agenda.'
@@ -53,6 +65,9 @@ export function traducirError(error: unknown): string {
   }
   if (m.includes('error sending') || m.includes('smtp')) {
     return 'No se pudo enviar el correo. Revisá la configuración de correo (SMTP) en Supabase.'
+  }
+  if (m.includes('anonymous sign-ins are disabled') || m.includes('anonymous_provider_disabled')) {
+    return 'Todavía no se pueden pedir turnos: falta activar los ingresos anónimos en Supabase (Authentication → Sign In / Providers).'
   }
   if (m.includes('signups not allowed') || m.includes('signup is disabled')) {
     return 'En este proyecto de Supabase está desactivado el registro de usuarios nuevos.'

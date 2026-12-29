@@ -1,6 +1,6 @@
 # TusUñas — turnos para profesionales independientes
 
-**Estado:** MVP 1. Hitos 1.1 (cuenta y negocio) y 1.2 (servicios y página pública) aprobados. Hito 1.3 (agenda) en prueba.
+**Estado:** MVP 1. Hitos 1.1 (cuenta y negocio), 1.2 (servicios y página pública) y 1.3 (agenda) aprobados. Hito 1.4 (pedido de turnos) construido, en prueba.
 El producto se construye en 3 MVP y no se avanza al siguiente hito hasta que el anterior
 esté funcionando, probado y aprobado. Ver [`docs/plan-mvp.md`](docs/plan-mvp.md) y
 [`docs/hito-1-1.md`](docs/hito-1-1.md) y [`docs/hito-1-2.md`](docs/hito-1-2.md) y [`docs/hito-1-3.md`](docs/hito-1-3.md).
@@ -30,6 +30,7 @@ El prototipo anterior (etapas 1 y 2) quedó en la rama `prototipo-etapas-1-2`. E
    - `20261229000000_negocios_y_acceso.sql` (hito 1.1)
    - `20261229010000_servicios_y_pagina.sql` (hito 1.2)
    - `20261229020000_agenda.sql` (hito 1.3)
+   - `20261229030000_turnos.sql` (hito 1.4)
 
    Si ya tenías cargados los primeros, ejecutá **solo los que falten**: ninguno borra nada.
 4. **Authentication → Sign In / Providers → Email**: activado, *Email OTP Length* en `6` y
@@ -37,7 +38,10 @@ El prototipo anterior (etapas 1 y 2) quedó en la rama `prototipo-etapas-1-2`. E
 5. **Authentication → Emails → Templates**: en **Confirm signup** y en **Magic Link**, asunto
    `Tu código para ingresar a TusUñas` y como contenido el de `supabase/templates/codigo.html`.
    Tiene que aparecer `{{ .Token }}`, que es el código; sin eso el correo trae un enlace.
-6. **Authentication → URL Configuration**: *Site URL* = la dirección de tu app (primero
+6. **Authentication → Sign In / Providers → Allow anonymous sign-ins**: **activado** (desde el hito 1.4).
+   Las clientas no tienen cuenta: al pedir un turno la aplicación abre una sesión anónima de un solo uso
+   (no guarda nombre ni correo) y la cierra enseguida. Sin esto, pedir turno falla.
+7. **Authentication → URL Configuration**: *Site URL* = la dirección de tu app (primero
    `http://localhost:5173`, después la de Vercel) y agregala también en *Redirect URLs*.
 
 **Envío de correos.** El correo que trae Supabase solo envía a los miembros de tu organización
@@ -139,6 +143,27 @@ esperá a que el último despliegue diga **Ready**. Tené publicada tu página y
 - [ ] Cargás un bloqueo de **todo el día** para ese jueves: la clienta ya no ve ningún horario ese día.
 - [ ] Quitás los bloqueos de prueba y los horarios vuelven.
 - [ ] Tocás **Pausar agenda**: la ventana privada, al recargar, dice "Por ahora no recibe turnos por acá".
+
+## Lista de verificación del hito 1.4 (la hacés vos en el sitio real)
+
+Antes: en Supabase ejecutá `supabase/migrations/20261229030000_turnos.sql` (Success), activá
+**Authentication → Sign In / Providers → Allow anonymous sign-ins**, y esperá a que Vercel diga **Ready**.
+Tené la página publicada, la agenda habilitada y algún horario cargado. Para el rol de clienta usá una **ventana privada**.
+
+- [ ] En el panel aparece la solapa **Turnos**, vacía ("No tenés pedidos esperando respuesta").
+- [ ] Ventana privada, tu enlace: elegís un servicio de 1 hora, un día con horarios y tocás **09:00**: aparece el formulario. Sin completar nada, "Pedir turno" avisa qué falta. Con un teléfono inválido (por ejemplo `123`) también.
+- [ ] Cargás nombre y un teléfono tuyo (`11 5555-1111`) y enviás: dice **¡Pedido enviado!**, que queda pendiente, hasta cuándo vence y que el precio se paga en el turno.
+- [ ] Recargás la página pública y elegís el mismo día: **ya no aparecen 9:00 a 9:45** (sí 10:00 y 8:00 si hay).
+- [ ] En el panel, **Inicio** dice "Tenés 1 pedido de turno para responder". En **Turnos** ves nombre, teléfono, servicio, fecha y hora, y cuánto falta para que venza.
+- [ ] Hacés **dos pedidos con el mismo teléfono** (escrito distinto: `11 5555-1111` y `+54 9 11 5555 1111`): el tercero es rechazado por límite de pedidos.
+- [ ] **Aceptar** un pedido: pasa a "Próximos turnos" y el horario sigue ocupado para otras clientas.
+- [ ] **Rechazar** otro (pide confirmación): el horario vuelve a aparecer en la ventana privada.
+- [ ] Doble pedido: abrí la página en **dos ventanas privadas** con el mismo horario libre; pedí en una y después en la otra: la segunda avisa "Ese horario ya no está disponible".
+- [ ] Un pedido que no respondés **vence solo** (a las 12 horas o al llegar la hora del turno) y su horario se libera. Para no esperar, tomá nota y revisalo mañana; no es obligatorio hoy.
+- [ ] Pausás la agenda: ya no se puede pedir turno.
+
+Pendiente antes de abrir al público (hito 1.6): captcha de Cloudflare Turnstile (clave pública `VITE_TURNSTILE_SITE_KEY` en Vercel;
+el secreto va en Supabase → Authentication → Attack Protection) y un SMTP propio. Ambos están fuera de este hito.
 
 ## Si algo falla
 

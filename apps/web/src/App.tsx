@@ -10,6 +10,7 @@ import { MiPagina } from './pages/MiPagina'
 import { PaginaPublica } from './pages/PaginaPublica'
 import { Panel } from './pages/Panel'
 import { Servicios } from './pages/Servicios'
+import { Turnos } from './pages/Turnos'
 
 /** Exige sesión; si no la hay, lleva a ingresar. */
 function RutaProtegida() {
@@ -56,6 +57,7 @@ export default function App() {
                 <Route path="/" element={<Inicio />} />
                 <Route path="/servicios" element={<Servicios />} />
                 <Route path="/agenda" element={<Agenda />} />
+                <Route path="/turnos" element={<Turnos />} />
                 <Route path="/pagina" element={<MiPagina />} />
               </Route>
             </Route>

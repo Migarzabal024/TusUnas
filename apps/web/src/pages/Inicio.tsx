@@ -1,11 +1,26 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useNegocio } from '../context/NegocioContext'
+import { consultarTurnos } from '../lib/consultas'
+import { segmentarTurnos } from '../lib/turnos'
 
 /** Inicio del panel: datos de la cuenta y el negocio. */
 export function Inicio() {
   const { session } = useAuth()
   const { negocio } = useNegocio()
+  const [pendientes, setPendientes] = useState<number | null>(null)
+
+  useEffect(() => {
+    let vigente = true
+    void consultarTurnos().then((r) => {
+      if (vigente && r.turnos) setPendientes(segmentarTurnos(r.turnos).pendientes.length)
+    })
+    return () => {
+      vigente = false
+    }
+  }, [])
+
   if (!negocio) return null
   const publicada = negocio.estado_publicacion === 'publicada'
 
@@ -38,6 +53,15 @@ export function Inicio() {
           </div>
         </dl>
       </section>
+
+      {pendientes !== null && pendientes > 0 && (
+        <Link
+          to="/turnos"
+          className="degradado block rounded-2xl px-4 py-3 text-center font-semibold text-white hover:opacity-90"
+        >
+          Tenés {pendientes} {pendientes === 1 ? 'pedido' : 'pedidos'} de turno para responder
+        </Link>
+      )}
 
       <p className="text-sm text-apagado">
         {publicada ? (

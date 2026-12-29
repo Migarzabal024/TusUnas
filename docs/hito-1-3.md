@@ -42,7 +42,7 @@ horarios distintos por servicio no están en el plan; si se quieren, se discuten
 | Reglas A1 a A10 en la base | 99 comprobaciones nuevas, más las 128 de los hitos anteriores (`supabase/tests/run_local.sh`) | Pasan |
 | Aplicación: tipos, linter, pruebas y build | `npm run typecheck && npm run lint && npm test && npm run build` | Pasan |
 | Flujo en el navegador (29 pasos) | Prueba con servidor simulado, con una clienta sin sesión en otra ventana | Pasa |
-| Funciona desplegado de verdad | Lista de verificación del README, con Vercel y Supabase reales | **Pendiente: la hace la profesional** |
-| Aprobación | Mensaje de la profesional en el chat | **Pendiente** |
+| Funciona desplegado de verdad | Lista de verificación del README, con Vercel y Supabase reales | Pasó el 29/12/2026 |
+| Aprobación | Mensaje de la profesional en el chat | **Aprobado el 29/12/2026** |
 
-No se empieza el hito 1.4 (pedido de turnos) hasta que las dos últimas filas estén aprobadas.
+Estado: **hito terminado**.

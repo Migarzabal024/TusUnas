@@ -30,6 +30,17 @@ describe('traducirError', () => {
     expect(traducirError({ message: 'demasiados_bloqueos' })).toMatch(/200 bloqueos/)
   })
 
+  it('traduce los errores de pedidos de turno', () => {
+    expect(traducirError({ message: 'horario_no_disponible' })).toMatch(/ya no está disponible/)
+    expect(traducirError({ message: 'horario_ocupado' })).toMatch(/acaba de ser tomado/)
+    expect(traducirError({ message: 'datos_invalidos' })).toMatch(/nombre y tu teléfono/)
+    expect(traducirError({ message: 'demasiados_pedidos' })).toMatch(/demasiados pedidos/)
+    expect(traducirError({ message: 'demasiados_pendientes' })).toMatch(/sin responder/)
+    expect(traducirError({ message: 'turno_vencido' })).toMatch(/ya venció/)
+    expect(traducirError({ message: 'turno_no_pendiente' })).toMatch(/ya fue respondido/)
+    expect(traducirError({ message: 'Anonymous sign-ins are disabled' })).toMatch(/ingresos anónimos/)
+  })
+
   it('traduce los permisos de la base', () => {
     expect(traducirError({ message: 'new row violates row-level security policy' })).toMatch(/permiso/)
     expect(traducirError({ message: 'permission denied for table negocios' })).toMatch(/permiso/)

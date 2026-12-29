@@ -43,7 +43,7 @@ export function PaginaNegocio({ pagina, conHorarios = false }: { pagina: PaginaP
             <HorariosDisponibles pagina={pagina} />
           ) : (
             <p className="rounded-xl bg-marca-suave px-3 py-2 text-sm text-marca-oscuro">
-              Acá tus clientas van a elegir el servicio y el día para ver tus horarios libres.
+              Acá tus clientas van a elegir servicio, día y hora, y te van a pedir el turno con su nombre y teléfono.
             </p>
           )
         ) : (
@@ -53,7 +53,7 @@ export function PaginaNegocio({ pagina, conHorarios = false }: { pagina: PaginaP
         )}
 
         <p className="rounded-xl bg-marca-suave px-3 py-2 text-sm text-marca-oscuro">
-          Muy pronto vas a poder pedir tu turno desde acá. El precio se paga en el turno.
+          Los turnos los confirma la profesional. El precio se paga en el turno.
         </p>
       </div>
     </article>

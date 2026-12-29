@@ -7,6 +7,7 @@ const SECCIONES = [
   { a: '/', texto: 'Inicio', fin: true },
   { a: '/servicios', texto: 'Servicios', fin: false },
   { a: '/agenda', texto: 'Agenda', fin: false },
+  { a: '/turnos', texto: 'Turnos', fin: false },
   { a: '/pagina', texto: 'Mi página', fin: false },
 ]
 
