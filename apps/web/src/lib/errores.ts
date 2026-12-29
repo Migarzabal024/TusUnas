@@ -32,9 +32,20 @@ export function traducirError(error: unknown): string {
   }
   if (m.includes('no_autenticado')) return 'Tu sesión venció. Ingresá de nuevo.'
 
+  // Configuración de la aplicación o de Supabase (no es culpa de quien ingresa)
+  if (m.includes('api key') || m.includes('apikey') || m.includes('invalid jwt') || m.includes('secret api key')) {
+    return 'La aplicación no está bien configurada: la clave de Supabase (VITE_SUPABASE_ANON_KEY) es incorrecta o no es la pública. Revisala en Vercel y volvé a desplegar.'
+  }
+  if (m.includes('error sending') || m.includes('smtp')) {
+    return 'No se pudo enviar el correo. Revisá la configuración de correo (SMTP) en Supabase.'
+  }
+  if (m.includes('signups not allowed') || m.includes('signup is disabled')) {
+    return 'En este proyecto de Supabase está desactivado el registro de usuarios nuevos.'
+  }
+
   // Supabase Auth
-  if (m.includes('token has expired') || m.includes('otp_expired') || m.includes('invalid')) {
-    if (m.includes('email address') || m.includes('format')) return 'El email no es válido.'
+  if (m.includes('email address') && (m.includes('invalid') || m.includes('format'))) return 'El email no es válido.'
+  if (m.includes('token has expired') || m.includes('otp_expired') || (m.includes('token') && m.includes('invalid'))) {
     return 'El código es incorrecto o ya venció. Pedí uno nuevo.'
   }
   if (m.includes('rate limit') || m.includes('you can only request this after') || m.includes('too many')) {

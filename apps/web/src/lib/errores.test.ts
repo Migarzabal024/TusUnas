@@ -18,6 +18,13 @@ describe('traducirError', () => {
     expect(traducirError({ message: 'new row violates row-level security policy' })).toMatch(/permiso/)
   })
 
+  it('no confunde una clave mal cargada con un código incorrecto', () => {
+    expect(traducirError({ message: 'Invalid API key' })).toMatch(/VITE_SUPABASE_ANON_KEY/)
+    expect(traducirError({ message: 'No API key found in request' })).toMatch(/VITE_SUPABASE_ANON_KEY/)
+    expect(traducirError({ message: 'Error sending confirmation email' })).toMatch(/SMTP/)
+    expect(traducirError({ message: 'Email address "x" is invalid' })).toMatch(/email no es válido/)
+  })
+
   it('traduce errores de código de ingreso', () => {
     expect(traducirError(new Error('Token has expired or is invalid'))).toMatch(/código/)
   })
