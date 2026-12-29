@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
+import { CalendarioSemanal } from '../components/CalendarioSemanal'
 import { EditorHorarios } from '../components/EditorHorarios'
 import { GestorBloqueos } from '../components/GestorBloqueos'
 import { Aviso, Boton } from '../components/ui'
 import { useNegocio } from '../context/NegocioContext'
 import type { Bloqueo, HorarioAtencion, ValorBloqueo } from '../lib/agenda'
-import { consultarBloqueos, consultarHorarios } from '../lib/consultas'
+import { consultarBloqueos, consultarHorarios, consultarTurnos } from '../lib/consultas'
+import type { Turno } from '../lib/turnos'
 import { traducirError } from '../lib/errores'
 import { supabase } from '../lib/supabase'
 
@@ -12,25 +14,28 @@ export function Agenda() {
   const { negocio, refrescar } = useNegocio()
   const [horarios, setHorarios] = useState<HorarioAtencion[] | null>(null)
   const [bloqueos, setBloqueos] = useState<Bloqueo[] | null>(null)
+  const [turnos, setTurnos] = useState<Turno[]>([])
   const [errorCarga, setErrorCarga] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [trabajando, setTrabajando] = useState(false)
 
   const cargar = useCallback(async () => {
-    const [h, b] = await Promise.all([consultarHorarios(), consultarBloqueos()])
+    const [h, b, t] = await Promise.all([consultarHorarios(), consultarBloqueos(), consultarTurnos()])
     setErrorCarga(h.error ?? b.error)
     if (h.horarios) setHorarios(h.horarios)
     if (b.bloqueos) setBloqueos(b.bloqueos)
+    if (t.turnos) setTurnos(t.turnos)
   }, [])
 
   useEffect(() => {
     let vigente = true
-    void Promise.all([consultarHorarios(), consultarBloqueos()]).then(([h, b]) => {
+    void Promise.all([consultarHorarios(), consultarBloqueos(), consultarTurnos()]).then(([h, b, t]) => {
       if (!vigente) return
       setErrorCarga(h.error ?? b.error)
       if (h.horarios) setHorarios(h.horarios)
       if (b.bloqueos) setBloqueos(b.bloqueos)
+      if (t.turnos) setTurnos(t.turnos)
     })
     return () => {
       vigente = false
@@ -58,9 +63,12 @@ export function Agenda() {
   }
 
   async function agregarHorario(dia: number, desde: number, hasta: number): Promise<string | null> {
-    const { error: err } = await supabase
-      .from('horarios_atencion')
-      .insert({ negocio_id: negocio!.id, dia_semana: dia, desde_min: desde, hasta_min: hasta })
+    const { error: err } = await supabase.from('horarios_atencion').insert({
+      negocio_id: negocio!.id,
+      dia_semana: dia,
+      desde_min: desde,
+      hasta_min: hasta,
+    })
     if (err) return traducirError(err)
     await cargar()
     return null
@@ -71,6 +79,12 @@ export function Agenda() {
     if (err) return traducirError(err)
     await cargar()
     return null
+  }
+
+  async function responderTurno(turno: Turno, aceptar: boolean): Promise<string | null> {
+    const { error: err } = await supabase.rpc(aceptar ? 'aceptar_turno' : 'rechazar_turno', { p_id: turno.id })
+    await cargar()
+    return err ? traducirError(err) : null
   }
 
   async function crearBloqueo(valor: ValorBloqueo): Promise<string | null> {
@@ -146,13 +160,31 @@ export function Agenda() {
       <section className="space-y-3" aria-labelledby="titulo-horarios">
         <div>
           <h2 id="titulo-horarios" className="text-lg font-semibold">
-            Horarios de atención
+            Tu semana
           </h2>
           <p className="mt-1 text-sm text-apagado">
-            Los de cada día de la semana, de a 15 minutos. Podés cargar hasta 5 por día (por ejemplo mañana y tarde).
+            Tu semana tipo: marcás cuándo atendés y se repite todas las semanas, de a 15 minutos. Hasta 5 horarios por
+            día (por ejemplo mañana y tarde). Acá también ves los turnos y los bloqueos.
           </p>
         </div>
-        <EditorHorarios horarios={horarios} alAgregar={agregarHorario} alQuitar={quitarHorario} />
+        <CalendarioSemanal
+          horarios={horarios}
+          bloqueos={bloqueos}
+          turnos={turnos}
+          zona={negocio.zona_horaria}
+          alAgregar={agregarHorario}
+          alQuitar={quitarHorario}
+          alQuitarBloqueo={quitarBloqueo}
+          alResponder={responderTurno}
+        />
+        <details className="rounded-2xl border border-linea bg-white p-4">
+          <summary className="cursor-pointer text-sm font-medium">
+            Cargar horarios por lista (alternativa al calendario)
+          </summary>
+          <div className="mt-3">
+            <EditorHorarios horarios={horarios} alAgregar={agregarHorario} alQuitar={quitarHorario} />
+          </div>
+        </details>
       </section>
 
       <section className="space-y-3" aria-labelledby="titulo-bloqueos">
@@ -164,7 +196,12 @@ export function Agenda() {
             Vacaciones, trámites o descansos: en esos momentos no se ofrecen horarios. Horas de {negocio.zona_horaria}.
           </p>
         </div>
-        <GestorBloqueos bloqueos={bloqueos} zona={negocio.zona_horaria} alCrear={crearBloqueo} alQuitar={quitarBloqueo} />
+        <GestorBloqueos
+          bloqueos={bloqueos}
+          zona={negocio.zona_horaria}
+          alCrear={crearBloqueo}
+          alQuitar={quitarBloqueo}
+        />
       </section>
     </div>
   )

@@ -24,6 +24,10 @@ Estado: **construido, en prueba del usuario** (no se pasa al 1.5 hasta su aproba
 - En la página pública: tocar una hora abre un formulario (nombre y teléfono, sin cuenta) y confirma "¡Pedido enviado!".
 - Solapa **Turnos** en el panel: pedidos para responder (Aceptar / Rechazar con confirmación), próximos turnos y anteriores.
 - Aviso en **Inicio** con la cantidad de pedidos esperando.
+- **Calendario semanal** en la solapa Agenda (pedido del usuario durante la prueba): grilla de lunes a domingo, de a 15 minutos.
+  Se marcan los horarios de atención arrastrando con el mouse o tocando con el dedo; se ven los turnos aceptados, los pedidos
+  pendientes (borde punteado) y los bloqueos (rayados), y se puede aceptar, rechazar o quitar desde ahí. Es una vista y edición
+  de lo mismo que ya existía: no cambia la base ni las reglas A1 a A10. La lista por días queda como alternativa plegada.
 
 ## Decisión de diseño
 
@@ -40,7 +44,7 @@ tomados. Se proponen para el hito 1.5 y se discuten antes.
 | Prueba | Cómo se verifica | Estado |
 | --- | --- | --- |
 | Reglas T1 a T12 en la base | 117 comprobaciones nuevas (344 en total, `supabase/tests/run_local.sh`) y 4 pruebas con fallas inyectadas, todas detectadas | Pasan |
-| Aplicación: tipos, linter, pruebas y build | 96 pruebas | Pasan |
-| Flujo en el navegador (22 pasos) | Servidor simulado, clientas en ventanas separadas | Pasa |
+| Aplicación: tipos, linter, pruebas y build | 112 pruebas | Pasan |
+| Flujo en el navegador (22 pasos del pedido de turnos + 20 del calendario) | Servidor simulado, clientas en ventanas separadas, mouse y toque | Pasa |
 | Funciona desplegado de verdad | Lista de verificación del README | Pendiente (usuario) |
 | Aprobación | Mensaje escrito de la profesional | Pendiente |

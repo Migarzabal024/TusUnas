@@ -150,6 +150,17 @@ Antes: en Supabase ejecutá `supabase/migrations/20261229030000_turnos.sql` (Suc
 **Authentication → Sign In / Providers → Allow anonymous sign-ins**, y esperá a que Vercel diga **Ready**.
 Tené la página publicada, la agenda habilitada y algún horario cargado. Para el rol de clienta usá una **ventana privada**.
 
+**Calendario semanal (nuevo en este hito)**
+
+- [ ] En **Agenda** aparece "Tu semana": una grilla de lunes a domingo con horas. Las flechas ‹ › cambian de semana y "Hoy" vuelve a la actual.
+- [ ] **En la compu:** arrastrá con el mouse sobre un día, por ejemplo de 09:00 a 12:00. Abajo aparece "Atender los jueves, todas las semanas" con Desde y Hasta ya completos (podés cambiarlos). Tocás **Agregar horario** y queda pintado en rosa.
+- [ ] **En el celular:** tocá una hora de un día: propone una hora de duración desde ahí. Ajustás "Hasta" y guardás.
+- [ ] Tocás un horario rosa y **Quitar este horario** lo borra. Pasás a la semana siguiente: el horario se repite.
+- [ ] Intentás marcar un horario que pisa otro: avisa que se superpone.
+- [ ] Los turnos aparecen en su día y hora: los **pendientes con borde punteado**, los **aceptados con relleno de color**. Tocás uno y ves nombre, teléfono y, si es pendiente, podés **Aceptar** o **Rechazar** desde ahí.
+- [ ] Un bloqueo se ve rayado en gris; tocándolo podés quitarlo.
+- [ ] Debajo del calendario queda "Cargar horarios por lista" como alternativa.
+
 - [ ] En el panel aparece la solapa **Turnos**, vacía ("No tenés pedidos esperando respuesta").
 - [ ] Ventana privada, tu enlace: elegís un servicio de 1 hora, un día con horarios y tocás **09:00**: aparece el formulario. Sin completar nada, "Pedir turno" avisa qué falta. Con un teléfono inválido (por ejemplo `123`) también.
 - [ ] Cargás nombre y un teléfono tuyo (`11 5555-1111`) y enviás: dice **¡Pedido enviado!**, que queda pendiente, hasta cuándo vence y que el precio se paga en el turno.
