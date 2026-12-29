@@ -1,93 +1,60 @@
-# TusUñas — plataforma de gestión de turnos para profesionales
+# TusUñas — turnos para profesionales independientes
 
-Estado: **Etapa 2 — Configuración inicial, servicios y publicación de la página**.
-Alcance, reglas y requisitos: [`docs/etapa-1.md`](docs/etapa-1.md) y [`docs/etapa-2.md`](docs/etapa-2.md).
-Diseño general: [`docs/documento-tecnico.md`](docs/documento-tecnico.md) (con capturas en `docs/capturas/`).
-Demo interactiva con datos de ejemplo (no usa la base real): abrir [`demo/index.html`](demo/index.html) en el navegador.
-
-## Estructura
+**Estado:** MVP 1, hito 1.1 (cimientos: cuenta, negocio y despliegue real).
+El producto se construye en 3 MVP y no se avanza al siguiente hito hasta que el anterior
+esté funcionando, probado y aprobado. Ver [`docs/plan-mvp.md`](docs/plan-mvp.md) y
+[`docs/hito-1-1.md`](docs/hito-1-1.md).
 
 ```
-demo/                     Demo interactiva de todo el MVP (un solo HTML, datos de ejemplo)
-apps/web/                 Aplicación web (React + Vite + TypeScript + Tailwind)
-supabase/migrations/      Esquema de la base (única fuente de verdad)
-supabase/templates/       Correo con el código de ingreso
-supabase/tests/           Pruebas de aislamiento y permisos (SQL)
-docs/                     Especificación de cada etapa
-.github/workflows/ci.yml  Integración continua
+apps/web/            Aplicación web (React + Vite + TypeScript + Tailwind)
+supabase/migrations/ Esquema de la base (única fuente de verdad)
+supabase/templates/  Correo con el código de ingreso
+supabase/tests/      Pruebas de seguridad y reglas (SQL)
+supabase/reiniciar_prueba.sql   Borra el prototipo anterior de un Supabase de pruebas
+docs/                Plan, hitos y material de referencia
 ```
 
-## Qué incluye
-
-**Etapa 2** (servicios y página pública):
-
-- Asistente de 3 pasos: datos del negocio (descripción, WhatsApp, modalidades), servicios y publicación.
-- Servicios con duración, tiempo extra y precio: se agregan, editan, quitan (se desactivan) y restauran.
-- Publicar y despublicar la página. La clienta la ve sin sesión en `/{enlace}`.
-- Marca TusUñas en toda la aplicación.
-- Pruebas: 104 comprobaciones en SQL (etapas 1 y 2) y 53 en la app.
-
-**Etapa 1** (base):
-
-- Ingreso y registro con código de 6 dígitos por email (sin contraseña).
-- Crear el negocio (nombre y enlace único) en una sola operación segura.
-- Cada profesional ve y modifica **solo** su negocio (seguridad por filas).
-- Pruebas automáticas que lo demuestran.
+El prototipo anterior (etapas 1 y 2) quedó en la rama `prototipo-etapas-1-2`. En
+`docs/referencia/` están su documentación, la demo interactiva y las capturas de diseño.
 
 ## Puesta en marcha (todo gratis)
 
-### 1. Requisitos
+### 1. Supabase
 
-- Node.js 22 o superior y Git.
-- Una cuenta gratuita en [Supabase](https://supabase.com).
+1. Creá un proyecto en [supabase.com](https://supabase.com) (plan Free).
+2. **Solo si ya cargaste el prototipo anterior:** en **SQL Editor → New query** pegá el
+   **contenido** de `supabase/reiniciar_prueba.sql` y ejecutalo. Borra los negocios y servicios
+   de prueba (no los usuarios). Úsalo solo en un proyecto de pruebas.
+3. Pegá y ejecutá el **contenido** de `supabase/migrations/20261229000000_negocios_y_acceso.sql`.
+   Debe terminar con "Success". (Se pega el texto del archivo, no su nombre.)
+4. **Authentication → Sign In / Providers → Email**: activado, *Email OTP Length* en `6` y
+   *Email OTP Expiration* en `600`.
+5. **Authentication → Emails → Templates**: en **Confirm signup** y en **Magic Link**, asunto
+   `Tu código para ingresar a TusUñas` y como contenido el de `supabase/templates/codigo.html`.
+   Tiene que aparecer `{{ .Token }}`, que es el código; sin eso el correo trae un enlace.
+6. **Authentication → URL Configuration**: *Site URL* = la dirección de tu app (primero
+   `http://localhost:5173`, después la de Vercel) y agregala también en *Redirect URLs*.
 
-### 2. Crear el proyecto en Supabase y cargar la base
+**Envío de correos.** El correo que trae Supabase solo envía a los miembros de tu organización
+y con muy poco volumen. Para probar con tu propio email alcanza. Para abrir el registro a otras
+personas hay que configurar un SMTP propio en **Authentication → Emails → SMTP Settings**
+(por ejemplo, un Gmail personal con una contraseña de aplicación: `smtp.gmail.com`, puerto `465`).
+Las claves del SMTP se cargan solo en Supabase, nunca en el repositorio ni en el chat.
 
-1. En Supabase: **New project** (plan Free). Guardá la contraseña de la base.
-2. Abrí **SQL Editor → New query**, pegá el contenido completo de
-   `supabase/migrations/20261217000000_base_negocios.sql` y ejecutalo (**Run**).
-   Debe terminar con "Success". Después hacé lo mismo, **en este orden**, con
-   `supabase/migrations/20261219000000_servicios_y_publicacion.sql` (etapa 2).
+### 2. Variables de la aplicación
 
-   (Alternativa con la CLI: `supabase link --project-ref TU_REF` y `supabase db push`.)
-
-### 3. Configurar el ingreso por código
-
-En **Authentication** del proyecto:
-
-1. **Providers → Email**: activado. Poné **Email OTP Expiration** en `600`
-   (10 minutos) y **Email OTP Length** en `6`.
-2. **Emails → Templates**: en **Confirm signup** y en **Magic Link**, poné como
-   asunto `Tu código para ingresar a Turnos` y pegá como contenido
-   `supabase/templates/codigo.html`. Lo importante es que aparezca `{{ .Token }}`,
-   que es el código; sin eso el correo trae un enlace y no un código.
-3. **URL Configuration**: en *Site URL* poné `http://localhost:5173`.
-4. **Rate Limits**: dejá los valores por defecto y no los subas.
-
-**Sobre el envío de correos (importante):** el servicio de correo que trae
-Supabase tiene un límite muy bajo y solo envía a los miembros de tu organización.
-Sirve para probar con tu propio email. Para que cualquier profesional pueda
-registrarse necesitás un SMTP propio (**Authentication → Emails → SMTP Settings**).
-Resend tiene plan gratuito (100 por día, 3.000 por mes), pero para enviar a
-cualquier destinatario hay que verificar un dominio propio, que no es gratuito
-(un dominio cuesta unos pocos dólares por año). Esto es lo único de la etapa que
-no se resuelve a costo cero; no hace falta hasta que se prueben cuentas de
-terceros.
-
-### 4. Variables de la aplicación
-
-En el panel de Supabase: **Project Settings → API**. Copiá la URL y la clave
-`anon` (o *publishable*).
+En Supabase: **Project Settings → Data API** (la URL) y **API Keys** (la clave).
 
 ```bash
 cd apps/web
 cp .env.example .env.local     # en Windows: copy .env.example .env.local
 ```
 
-Completá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en `.env.local`.
-**Nunca** uses la clave `service_role` en este archivo.
+- `VITE_SUPABASE_URL`: solo `https://TU-PROYECTO.supabase.co` (sin `/rest/v1`).
+- `VITE_SUPABASE_ANON_KEY`: la *publishable key* (`sb_publishable_…`) o la `anon`.
+  **Nunca** la `secret` ni la `service_role`.
 
-### 5. Ejecutar
+### 3. Ejecutar en tu computadora
 
 ```bash
 cd apps/web
@@ -97,85 +64,55 @@ npm run dev
 
 Abrí http://localhost:5173.
 
-### 6. Captcha (opcional en desarrollo, obligatorio antes de lanzar)
+### 4. Publicar en internet (Vercel)
 
-1. En Cloudflare, creá un widget **Turnstile** y copiá la *site key* y la *secret key*.
-2. *Site key* → `VITE_TURNSTILE_SITE_KEY` en `.env.local`.
-3. *Secret key* → Supabase **Authentication → Attack Protection → CAPTCHA**
-   (proveedor Cloudflare Turnstile). La secret key va **solo** en Supabase.
+1. En [vercel.com](https://vercel.com): **Add New → Project** e importá este repositorio.
+2. **Root Directory** = `apps/web`. Vercel detecta Vite solo.
+3. **Environment Variables**: cargá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+4. **Deploy**. Cada vez que cambies variables hay que hacer **Redeploy**.
+5. Volvé a Supabase y poné la dirección de Vercel en *Site URL* y *Redirect URLs*.
 
-Si activás el captcha en Supabase sin poner la *site key* en la app, el ingreso falla.
-
-## Publicar en internet para probar (Vercel + Supabase)
-
-1. Supabase: proyecto creado, las dos migraciones ejecutadas y el ingreso por código configurado (pasos 2 y 3 de arriba).
-2. En [Vercel](https://vercel.com): **Add New → Project**, importá este repositorio de GitHub.
-3. En la configuración del proyecto poné **Root Directory** = `apps/web` (Vercel detecta Vite solo; `vercel.json` ya incluye la redirección que necesitan las rutas como `/tu-enlace`).
-4. En **Environment Variables** cargá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (las mismas dos del `.env.local`). Nunca la clave `service_role`.
-5. **Deploy**. Vercel te da una dirección como `https://tusunas-xxxx.vercel.app`.
-6. Volvé a Supabase → **Authentication → URL Configuration**: poné esa dirección en *Site URL* y agregala también en *Redirect URLs*.
-
-El plan Hobby de Vercel es gratis pero solo para uso personal o no comercial: sirve para probar. Para cobrar a clientes hace falta otro plan o otro hosting (por ejemplo Cloudflare Pages, que ya tiene lista la redirección en `public/_redirects`).
+Vercel Hobby es gratis pero solo para uso no comercial: sirve para probar. Para cobrar a
+clientas hay que pasar a otro plan o a otro hosting.
 
 ## Pruebas
 
 ```bash
-# Aplicación (tipos, linter, pruebas y compilación)
-cd apps/web
-npm run typecheck && npm run lint && npm test && npm run build
+# Aplicación
+cd apps/web && npm run typecheck && npm run lint && npm test && npm run build
 
-# Base de datos: necesita un Postgres local (psql y createdb disponibles)
+# Base de datos (necesita un Postgres local con psql y createdb)
 PGUSER=postgres supabase/tests/run_local.sh
 ```
 
-El script crea una base temporal, simula lo mínimo de Supabase, aplica las
-migraciones y corre `supabase/tests/aislamiento.sql` y `supabase/tests/etapa2.sql`. Imprime `ok - …` por cada
-comprobación y termina con `TODAS LAS PRUEBAS PASARON`.
+## Lista de verificación del hito 1.1 (la hacés vos en el sitio real)
 
-Para correr las mismas pruebas contra un proyecto real de Supabase (recomendado
-una vez, en un proyecto de pruebas, no en producción):
+Con Supabase y Vercel configurados:
 
-```bash
-psql "postgresql://postgres:TU_CONTRASEÑA@db.TU_REF.supabase.co:5432/postgres" \
-  -v ON_ERROR_STOP=1 -f supabase/tests/aislamiento.sql
-```
-
-Las pruebas insertan usuarios de prueba y terminan en `ROLLBACK`: no dejan datos.
-
-## Lista de verificación manual (requisito V13)
-
-Con el proyecto real configurado:
-
-- [ ] Ingreso con tu email: llega un correo con un código de 6 dígitos.
-- [ ] Un código incorrecto muestra "El código es incorrecto o ya venció".
-- [ ] El código correcto lleva a "Creá tu negocio".
-- [ ] El enlace sugerido aparece como "Disponible"; uno repetido, "ya está en uso".
-- [ ] Al crear el negocio se ve el panel con su nombre.
+- [ ] La dirección de Vercel abre la pantalla "Ingresá a tu cuenta" con el logo de TusUñas.
+- [ ] Con tu email, tocás "Enviarme el código" y **llega un correo con 6 números**.
+- [ ] Un código incorrecto dice "El código es incorrecto o ya venció".
+- [ ] El código correcto te lleva a "Creá tu negocio".
+- [ ] El enlace sugerido aparece como "Disponible"; `admin` figura como no disponible.
+- [ ] Al crear el negocio ves tu panel con el nombre, tu email y tu enlace.
 - [ ] Recargar la página mantiene la sesión.
-- [ ] **Salir** vuelve a la pantalla de ingreso.
-- [ ] Con otro email, ese usuario no ve el negocio del primero.
+- [ ] **Cerrar sesión** vuelve a "Ingresá a tu cuenta".
+- [ ] Con otro email (que también reciba correos) ese usuario no ve el negocio del primero.
 
-## Lista de verificación manual de la etapa 2 (requisito V35)
+## Si algo falla
 
-Con el proyecto real y las dos migraciones aplicadas:
+| Lo que ves | Causa probable |
+| --- | --- |
+| "La aplicación no está bien configurada… VITE_SUPABASE_ANON_KEY" | La clave está mal pegada o es la `secret`. Corregila en Vercel y hacé Redeploy. |
+| "No se pudo enviar el correo… SMTP" | El correo de Supabase no puede enviar a ese email, o el SMTP propio tiene un dato mal. Mirá **Logs → Auth** en Supabase. |
+| "Hiciste demasiados intentos" | Límite de envío: esperá una hora y probá una sola vez. |
+| Error 404 en `…/rest/v1/auth/v1/otp` (consola del navegador) | `VITE_SUPABASE_URL` tiene `/rest/v1` al final. La app ya lo ignora, pero conviene dejarla sin eso. |
+| El correo trae un enlace y no un código | Falta pegar la plantilla de `supabase/templates/codigo.html`. |
 
-- [ ] Con un negocio nuevo, la aplicación lleva al asistente ("Paso 1 de 3").
-- [ ] Paso 1: un WhatsApp inválido muestra un aviso; uno válido se muestra como `+54 9 11 5555-1111`.
-- [ ] Paso 2: no se puede seguir sin servicios. Agregás uno con duración y precio.
-- [ ] Un segundo servicio con el mismo nombre se rechaza.
-- [ ] Paso 3: la vista previa muestra tu negocio y el botón "Consultar por WhatsApp" abre tu chat.
-- [ ] "Publicar mi página" lleva al panel, que dice "Publicada".
-- [ ] En una ventana de incógnito, `http://localhost:5173/TU-ENLACE` muestra la página sin pedir ingreso.
-- [ ] Servicios → Editar cambia el precio; Quitar lo mueve a "Servicios que ya no ofrezco"; Restaurar lo devuelve.
-- [ ] Con la página publicada, quitar el último servicio muestra un aviso y no lo permite.
-- [ ] Mi página → Despublicar: el enlace de incógnito muestra "No encontramos esta página".
-- [ ] Con otro email, ese usuario no ve los servicios del primero.
+## Convenciones
 
-## Convenciones para las próximas etapas
-
-- Toda tabla nueva lleva `negocio_id`, activa RLS y **revoca todo** a `anon` y
-  `authenticated` antes de conceder lo mínimo. Las pruebas genéricas del
-  principio de `aislamiento.sql` fallan si algo queda abierto.
-- Las escrituras críticas se hacen con funciones `SECURITY DEFINER` que validan
-  las reglas; el navegador no escribe directo en tablas de reservas.
-- Los cambios de estructura se hacen **solo** con migraciones en el repositorio.
+- Toda tabla nueva lleva `negocio_id`, activa RLS y revoca todo a `anon` y `authenticated`
+  antes de conceder lo mínimo. Las pruebas genéricas de `aislamiento.sql` fallan si algo queda abierto.
+- Las escrituras críticas se hacen con funciones `SECURITY DEFINER` que validan las reglas.
+- Los cambios de estructura se hacen **solo** con migraciones nuevas en el repositorio.
+- No se agregan funciones fuera del alcance aprobado sin discutirlo antes.

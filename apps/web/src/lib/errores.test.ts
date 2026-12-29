@@ -8,14 +8,9 @@ describe('traducirError', () => {
     expect(traducirError({ message: 'slug_reservado' })).toMatch(/no está disponible/)
   })
 
-  it('traduce los códigos de la etapa 2', () => {
-    expect(traducirError({ message: 'falta_contacto' })).toMatch(/WhatsApp/)
-    expect(traducirError({ message: 'falta_servicio' })).toMatch(/al menos un servicio/)
-    expect(traducirError({ message: 'publicada_sin_servicios' })).toMatch(/necesita al menos un servicio/)
-    expect(
-      traducirError({ message: 'duplicate key value violates unique constraint "servicios_nombre_activo_unico"' }),
-    ).toMatch(/con ese nombre/)
+  it('traduce los permisos de la base', () => {
     expect(traducirError({ message: 'new row violates row-level security policy' })).toMatch(/permiso/)
+    expect(traducirError({ message: 'permission denied for table negocios' })).toMatch(/permiso/)
   })
 
   it('no confunde una clave mal cargada con un código incorrecto', () => {

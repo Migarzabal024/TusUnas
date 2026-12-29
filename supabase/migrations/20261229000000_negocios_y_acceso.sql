@@ -1,6 +1,6 @@
 -- =============================================================================
--- Etapa 1: negocios, miembros, seguridad por filas y funciones base
--- Reglas: ver docs/etapa-1.md (R1 a R8)
+-- Hito 1.1: negocios, miembros, seguridad por filas y funciones base
+-- Reglas: ver docs/hito-1-1.md (R1 a R8)
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
@@ -44,12 +44,6 @@ create table public.negocios (
   nombre               text not null
                          check (char_length(btrim(nombre)) between 2 and 80),
   zona_horaria         text not null default 'America/Argentina/Buenos_Aires',
-  estado_publicacion   text not null default 'borrador'
-                         check (estado_publicacion in ('borrador', 'publicada')),
-  estado_operativo     text not null default 'activo'
-                         check (estado_operativo in ('activo', 'pausado')),
-  paso_configuracion   integer not null default 0
-                         check (paso_configuracion between 0 and 20),
   creado_en            timestamptz not null default now(),
   actualizado_en       timestamptz not null default now(),
   constraint negocios_slug_no_reservado check (not public.slug_reservado(slug))
@@ -201,7 +195,7 @@ revoke all on table public.miembros_negocio from public, anon, authenticated;
 
 -- El profesional lee su negocio y cambia solo estos campos (R6).
 grant select on public.negocios to authenticated;
-grant update (nombre, zona_horaria, paso_configuracion)
+grant update (nombre, zona_horaria)
   on public.negocios to authenticated;
 
 grant select on public.miembros_negocio to authenticated;

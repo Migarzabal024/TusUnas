@@ -91,14 +91,12 @@ select tests.ok(
   ),
   'anon y PUBLIC no tienen permisos sobre ninguna tabla de public');
 
--- Etapa 2 (S9): la única función que anon puede ejecutar es pagina_publica.
 select tests.ok(
   not exists (
     select 1 from information_schema.routine_privileges
     where routine_schema = 'public' and grantee in ('anon', 'PUBLIC')
-      and routine_name <> 'pagina_publica'
   ),
-  'anon y PUBLIC no pueden ejecutar ninguna función de public salvo pagina_publica');
+  'anon y PUBLIC no pueden ejecutar ninguna función de public');
 
 select tests.ok(
   not has_table_privilege('authenticated', 'public.negocios', 'insert')
@@ -110,9 +108,8 @@ select tests.ok(
 
 select tests.ok(
   not has_column_privilege('authenticated', 'public.negocios', 'slug', 'update')
-  and not has_column_privilege('authenticated', 'public.negocios', 'estado_publicacion', 'update')
-  and not has_column_privilege('authenticated', 'public.negocios', 'estado_operativo', 'update'),
-  'authenticated no puede cambiar slug ni estados (R6)');
+  and not has_column_privilege('authenticated', 'public.negocios', 'id', 'update'),
+  'authenticated no puede cambiar slug ni id (R6)');
 
 select tests.ok(
   (select bool_and(c.relrowsecurity)
@@ -178,10 +175,6 @@ select tests.ok(
 select tests.ok(
   (select zona_horaria from public.negocios) = 'America/Argentina/Buenos_Aires',
   'zona horaria por defecto de Argentina');
-select tests.ok(
-  (select estado_publicacion from public.negocios) = 'borrador'
-  and (select estado_operativo from public.negocios) = 'activo',
-  'el negocio nace en borrador y activo');
 
 select tests.lanza($$select public.crear_negocio('Otro', 'otro-negocio')$$, 'ya_tiene_negocio',
   'V7 A no puede crear un segundo negocio');
@@ -197,10 +190,8 @@ select tests.lanza($$delete from public.negocios$$, 'permission denied',
 
 select tests.lanza($$update public.negocios set slug = 'otro'$$, 'permission denied',
   'V9 A no cambia el slug');
-select tests.lanza($$update public.negocios set estado_publicacion = 'publicada'$$, 'permission denied',
-  'V9 A no se publica por su cuenta');
-select tests.lanza($$update public.negocios set estado_operativo = 'pausado'$$, 'permission denied',
-  'V9 A no cambia el estado operativo');
+select tests.lanza($$update public.negocios set id = gen_random_uuid()$$, 'permission denied',
+  'V9 A no cambia el id');
 
 select tests.lanza($$update public.negocios set zona_horaria = 'Marte/Olimpo'$$, 'zona_horaria_invalida',
   'V10 zona horaria inválida se rechaza');
@@ -209,13 +200,13 @@ select tests.ok(
   'V10 zona horaria válida se acepta');
 
 select tests.ok(
-  tests.filas($$update public.negocios set nombre = 'Uñas Carito Studio', paso_configuracion = 2$$) = 1,
-  'A actualiza nombre y paso de configuración');
+  tests.filas($$update public.negocios set nombre = 'Uñas Carito Studio'$$) = 1,
+  'A actualiza el nombre de su negocio');
 select tests.ok(
   (select actualizado_en > creado_en from public.negocios),
   'V11 actualizado_en se renueva al modificar');
-select tests.lanza($$update public.negocios set paso_configuracion = 99$$, 'check',
-  'paso de configuración fuera de rango se rechaza');
+select tests.lanza($$update public.negocios set nombre = 'x'$$, 'check',
+  'un nombre de un solo caracter se rechaza');
 
 -- Guardar el id de A para usarlo desde la sesión de B (como administrador).
 reset role;
