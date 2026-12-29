@@ -36,7 +36,7 @@ export function PaginaPublica() {
   if (estado.tipo === 'ok') {
     return (
       <main className="min-h-screen px-4 py-6">
-        <PaginaNegocio pagina={estado.pagina} />
+        <PaginaNegocio pagina={estado.pagina} conHorarios />
         <p className="mt-6 text-center text-xs text-apagado">
           Turnos con{' '}
           <Link to="/ingresar" className="font-semibold text-marca-oscuro">

@@ -18,6 +18,7 @@ describe('paginaDesdeNegocio', () => {
     nombre: 'Carito',
     zona_horaria: 'America/Argentina/Buenos_Aires',
     estado_publicacion: 'borrador' as const,
+    agenda_estado: 'pausada' as const,
   }
   it('muestra solo los servicios activos y ningún dato interno', () => {
     const p = paginaDesdeNegocio(negocio, [
@@ -25,6 +26,7 @@ describe('paginaDesdeNegocio', () => {
       { id: 's2', negocio_id: 'n1', nombre: 'B', duracion_min: 45, precio: 20, activo: false, creado_en: '' },
     ])
     expect(p.servicios).toEqual([{ id: 's1', nombre: 'A', duracion_min: 30, precio: 10 }])
+    expect(p.agenda_habilitada).toBe(false)
     expect(JSON.stringify(p)).not.toContain('n1')
   })
 })

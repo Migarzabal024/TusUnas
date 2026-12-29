@@ -88,8 +88,8 @@ select tests.ok(
      from information_schema.routine_privileges
     where routine_schema = 'public' and grantee in ('anon', 'PUBLIC')
       and privilege_type = 'EXECUTE')
-  = array['pagina_publica'],
-  'S2 lo único que anon puede ejecutar es pagina_publica');
+  = array['horarios_disponibles', 'pagina_publica'],
+  'S2 anon solo puede ejecutar la página pública y sus horarios');
 
 select tests.ok(
   not has_table_privilege('authenticated', 'public.servicios', 'delete'),

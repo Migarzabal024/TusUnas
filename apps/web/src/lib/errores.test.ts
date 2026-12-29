@@ -20,6 +20,16 @@ describe('traducirError', () => {
     ).toMatch(/Revisá los datos del servicio/)
   })
 
+  it('traduce los errores de agenda y bloqueos', () => {
+    expect(traducirError({ message: 'falta_horario' })).toMatch(/al menos un horario/)
+    expect(traducirError({ message: 'agenda_sin_horarios' })).toMatch(/último horario/)
+    expect(traducirError({ message: 'rango_superpuesto' })).toMatch(/se superpone/)
+    expect(traducirError({ message: 'demasiados_rangos' })).toMatch(/hasta 5/)
+    expect(traducirError({ message: 'bloqueo_pasado' })).toMatch(/ya terminó/)
+    expect(traducirError({ message: 'bloqueo_invalido' })).toMatch(/Revisá el bloqueo/)
+    expect(traducirError({ message: 'demasiados_bloqueos' })).toMatch(/200 bloqueos/)
+  })
+
   it('traduce los permisos de la base', () => {
     expect(traducirError({ message: 'new row violates row-level security policy' })).toMatch(/permiso/)
     expect(traducirError({ message: 'permission denied for table negocios' })).toMatch(/permiso/)

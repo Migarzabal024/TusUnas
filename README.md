@@ -1,9 +1,9 @@
 # TusUñas — turnos para profesionales independientes
 
-**Estado:** MVP 1. Hito 1.1 (cuenta, negocio y despliegue real) aprobado. Hito 1.2 (servicios y página pública) en prueba.
+**Estado:** MVP 1. Hitos 1.1 (cuenta y negocio) y 1.2 (servicios y página pública) aprobados. Hito 1.3 (agenda) en prueba.
 El producto se construye en 3 MVP y no se avanza al siguiente hito hasta que el anterior
 esté funcionando, probado y aprobado. Ver [`docs/plan-mvp.md`](docs/plan-mvp.md) y
-[`docs/hito-1-1.md`](docs/hito-1-1.md) y [`docs/hito-1-2.md`](docs/hito-1-2.md).
+[`docs/hito-1-1.md`](docs/hito-1-1.md) y [`docs/hito-1-2.md`](docs/hito-1-2.md) y [`docs/hito-1-3.md`](docs/hito-1-3.md).
 
 ```
 apps/web/            Aplicación web (React + Vite + TypeScript + Tailwind)
@@ -29,8 +29,9 @@ El prototipo anterior (etapas 1 y 2) quedó en la rama `prototipo-etapas-1-2`. E
    (cada uno debe terminar con "Success"). Se pega el texto del archivo, no su nombre.
    - `20261229000000_negocios_y_acceso.sql` (hito 1.1)
    - `20261229010000_servicios_y_pagina.sql` (hito 1.2)
+   - `20261229020000_agenda.sql` (hito 1.3)
 
-   Si ya tenías cargado el primero, ejecutá **solo el segundo**: no borra nada.
+   Si ya tenías cargados los primeros, ejecutá **solo los que falten**: ninguno borra nada.
 4. **Authentication → Sign In / Providers → Email**: activado, *Email OTP Length* en `6` y
    *Email OTP Expiration* en `600`.
 5. **Authentication → Emails → Templates**: en **Confirm signup** y en **Magic Link**, asunto
@@ -120,6 +121,24 @@ Antes: en Supabase ejecutá `supabase/migrations/20261229010000_servicios_y_pagi
       ves tu nombre y tus servicios con duración y precio, y **no** ves tu email ni los servicios quitados.
 - [ ] Con la página publicada, intentás quitar tu único servicio activo: no te deja y explica por qué.
 - [ ] **Despublicás** y el mismo enlace, en la ventana privada, dice "No encontramos esta página".
+
+## Lista de verificación del hito 1.3 (la hacés vos en el sitio real)
+
+Antes: en Supabase ejecutá `supabase/migrations/20261229020000_agenda.sql` (Success) y en Vercel
+esperá a que el último despliegue diga **Ready**. Tené publicada tu página y al menos un servicio cargado.
+
+- [ ] Aparece la solapa **Agenda** y dice "Pausada". "Habilitar agenda" está apagado y explica que falta un horario.
+- [ ] En un día (por ejemplo el próximo jueves) agregás **09:00 a 12:00** y **15:00 a 17:00**.
+- [ ] Intentás agregar **10:00 a 11:00** el mismo día: avisa que se superpone.
+- [ ] Tocás **Habilitar agenda** y pasa a "Habilitada".
+- [ ] Con la agenda habilitada, quitás el horario de la tarde (se puede) y después intentás quitar el último: no te deja y explica por qué. Volvé a cargar la tarde.
+- [ ] En una **ventana privada**, abrís tu enlace: aparece "Horarios disponibles". Elegís ese jueves: ves las horas libres
+      (con un servicio de 1 hora, la última de la mañana es 11:00 y la última de la tarde 16:00). Un día sin horarios dice que no hay.
+- [ ] Cargás un **bloqueo** de 10:00 a 11:00 de ese jueves, con motivo "Prueba". En la ventana privada, recargá y volvé a elegir
+      el jueves: ya no aparecen 9:15 a 10:45 (sí 9:00 y 11:00). El bloqueo se ve en tu lista con las horas que cargaste.
+- [ ] Cargás un bloqueo de **todo el día** para ese jueves: la clienta ya no ve ningún horario ese día.
+- [ ] Quitás los bloqueos de prueba y los horarios vuelven.
+- [ ] Tocás **Pausar agenda**: la ventana privada, al recargar, dice "Por ahora no recibe turnos por acá".
 
 ## Si algo falla
 

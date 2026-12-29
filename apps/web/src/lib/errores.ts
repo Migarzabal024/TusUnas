@@ -25,6 +25,20 @@ export function traducirError(error: unknown): string {
   if (m.includes('publicada_sin_servicios')) {
     return 'No podés quitar tu último servicio mientras la página está publicada. Despublicala primero o agregá otro servicio.'
   }
+  if (m.includes('falta_horario')) return 'Para habilitar tu agenda cargá al menos un horario de atención.'
+  if (m.includes('agenda_sin_horarios')) {
+    return 'No podés quitar tu último horario con la agenda habilitada. Agregá otro primero o pausá la agenda.'
+  }
+  if (m.includes('rango_superpuesto')) return 'Ese horario se superpone con otro del mismo día.'
+  if (m.includes('demasiados_rangos')) return 'Cada día admite hasta 5 horarios de atención.'
+  if (m.includes('bloqueo_pasado')) return 'Ese bloqueo ya terminó. Elegí una fecha y hora futuras.'
+  if (m.includes('bloqueo_invalido')) {
+    return 'Revisá el bloqueo: el final tiene que ser posterior al inicio y no durar más de un año.'
+  }
+  if (m.includes('demasiados_bloqueos')) return 'Llegaste al máximo de 200 bloqueos. Quitá alguno para agregar otro.'
+  if (m.includes('horarios_atencion_') && m.includes('check')) {
+    return 'Revisá el horario: el final tiene que ser posterior al inicio.'
+  }
   if (m.includes('servicios_') && m.includes('check')) {
     return 'Revisá los datos del servicio: el nombre, la duración o el precio no son válidos.'
   }

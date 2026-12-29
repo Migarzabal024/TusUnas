@@ -14,3 +14,4 @@ for f in supabase/migrations/*.sql; do
 done
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/aislamiento.sql
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/servicios_y_pagina.sql
+psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/agenda.sql

@@ -32,6 +32,10 @@ export function Inicio() {
             <dt className="text-apagado">Tu página</dt>
             <dd className="font-medium">{publicada ? 'Publicada' : 'Borrador (no la ve nadie)'}</dd>
           </div>
+          <div>
+            <dt className="text-apagado">Tu agenda</dt>
+            <dd className="font-medium">{negocio.agenda_estado === 'habilitada' ? 'Habilitada' : 'Pausada'}</dd>
+          </div>
         </dl>
       </section>
 
@@ -42,7 +46,11 @@ export function Inicio() {
             <Link to="/servicios" className="font-semibold text-marca-oscuro underline">
               servicios
             </Link>{' '}
-            cuando quieras. Lo próximo: tu agenda.
+            y tu{' '}
+            <Link to="/agenda" className="font-semibold text-marca-oscuro underline">
+              agenda
+            </Link>{' '}
+            cuando quieras.
           </>
         ) : (
           <>

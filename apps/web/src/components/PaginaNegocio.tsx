@@ -1,9 +1,10 @@
 import { iniciales } from '../lib/pagina'
 import type { PaginaPublica } from '../lib/pagina'
 import { formatoDuracion, formatoPrecio } from '../lib/servicios'
+import { HorariosDisponibles } from './HorariosDisponibles'
 
 /** La página que ve la clienta. Se usa en la ruta pública y en la vista previa. */
-export function PaginaNegocio({ pagina }: { pagina: PaginaPublica }) {
+export function PaginaNegocio({ pagina, conHorarios = false }: { pagina: PaginaPublica; conHorarios?: boolean }) {
   return (
     <article className="mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-linea bg-white shadow-sm">
       <header className="degradado px-6 pb-8 pt-8 text-white">
@@ -36,6 +37,20 @@ export function PaginaNegocio({ pagina }: { pagina: PaginaPublica }) {
             </ul>
           )}
         </section>
+
+        {pagina.agenda_habilitada ? (
+          conHorarios ? (
+            <HorariosDisponibles pagina={pagina} />
+          ) : (
+            <p className="rounded-xl bg-marca-suave px-3 py-2 text-sm text-marca-oscuro">
+              Acá tus clientas van a elegir el servicio y el día para ver tus horarios libres.
+            </p>
+          )
+        ) : (
+          <p role="status" className="rounded-xl bg-marca-suave px-3 py-2 text-sm text-marca-oscuro">
+            Por ahora no recibe turnos por acá.
+          </p>
+        )}
 
         <p className="rounded-xl bg-marca-suave px-3 py-2 text-sm text-marca-oscuro">
           Muy pronto vas a poder pedir tu turno desde acá. El precio se paga en el turno.

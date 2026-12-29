@@ -3,6 +3,7 @@ import { Aviso, Boton, Cargando, Pantalla, Tarjeta } from './components/ui'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { NegocioProvider, useNegocio } from './context/NegocioContext'
 import { CrearNegocio } from './pages/CrearNegocio'
+import { Agenda } from './pages/Agenda'
 import { Ingresar } from './pages/Ingresar'
 import { Inicio } from './pages/Inicio'
 import { MiPagina } from './pages/MiPagina'
@@ -54,6 +55,7 @@ export default function App() {
               <Route element={<Panel />}>
                 <Route path="/" element={<Inicio />} />
                 <Route path="/servicios" element={<Servicios />} />
+                <Route path="/agenda" element={<Agenda />} />
                 <Route path="/pagina" element={<MiPagina />} />
               </Route>
             </Route>

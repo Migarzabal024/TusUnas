@@ -6,6 +6,7 @@ export interface PaginaPublica {
   slug: string
   nombre: string
   zona_horaria: string
+  agenda_habilitada: boolean
   servicios: Array<{
     id: string
     nombre: string
@@ -20,6 +21,7 @@ export function paginaDesdeNegocio(n: Negocio, servicios: Servicio[]): PaginaPub
     slug: n.slug,
     nombre: n.nombre,
     zona_horaria: n.zona_horaria,
+    agenda_habilitada: n.agenda_estado === 'habilitada',
     servicios: servicios
       .filter((s) => s.activo)
       .map((s) => ({ id: s.id, nombre: s.nombre, duracion_min: s.duracion_min, precio: s.precio })),
