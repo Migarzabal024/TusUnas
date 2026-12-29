@@ -36,7 +36,7 @@ de datos real (Supabase). Nada más: servicios, agenda y turnos llegan en los hi
 | Reglas R1 a R7 en la base | 49 comprobaciones en Postgres (`supabase/tests/run_local.sh`) | Pasan |
 | Aplicación: tipos, linter, pruebas y build | `npm run typecheck && npm run lint && npm test && npm run build` | Pasan |
 | Flujo en el navegador (14 pasos) | Prueba con servidor simulado | Pasa |
-| **Funciona desplegado de verdad** | Checklist del README, con Vercel y Supabase reales | **Pendiente: la hace la profesional** |
-| **Aprobación** | Mensaje del cliente en el chat | **Pendiente** |
+| Funciona desplegado de verdad | Checklist del README, con Vercel y Supabase reales | Pasó el 29/12/2026 (ingreso, negocio, recarga, cierre de sesión, código incorrecto) |
+| Aprobación | Mensaje de la profesional en el chat | **Aprobado el 29/12/2026** |
 
-Hasta que las dos últimas filas estén aprobadas, no se empieza el hito 1.2.
+Estado: **hito terminado**. La verificación de que un usuario no ve el negocio de otro en el sitio real queda para cuando el correo permita un segundo email. La cubren las pruebas de la base.

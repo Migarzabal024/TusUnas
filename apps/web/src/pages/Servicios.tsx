@@ -1,0 +1,18 @@
+import { GestorServicios } from '../components/GestorServicios'
+import { useNegocio } from '../context/NegocioContext'
+
+export function Servicios() {
+  const { negocio } = useNegocio()
+  if (!negocio) return null
+  return (
+    <section className="space-y-4">
+      <div>
+        <h1 className="text-xl font-semibold">Servicios</h1>
+        <p className="mt-1 text-sm text-apagado">
+          Lo que ofrecés, con su duración y precio. Si dejás de hacer uno, lo quitás; no se borra y lo podés restaurar.
+        </p>
+      </div>
+      <GestorServicios negocioId={negocio.id} />
+    </section>
+  )
+}

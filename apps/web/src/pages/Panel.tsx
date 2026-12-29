@@ -1,8 +1,15 @@
+import { NavLink, Outlet } from 'react-router-dom'
 import { Boton, Marca } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useNegocio } from '../context/NegocioContext'
 
-/** Panel de la profesional. En el hito 1.1 solo confirma que la cuenta y el negocio funcionan. */
+const SECCIONES = [
+  { a: '/', texto: 'Inicio', fin: true },
+  { a: '/servicios', texto: 'Servicios', fin: false },
+  { a: '/pagina', texto: 'Mi página', fin: false },
+]
+
+/** Estructura del panel: encabezado, navegación y la sección activa. */
 export function Panel() {
   const { session, cerrarSesion } = useAuth()
   const { negocio } = useNegocio()
@@ -10,8 +17,13 @@ export function Panel() {
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-3xl px-4 py-6">
-      <header className="mb-6 flex items-center justify-between gap-4">
-        <Marca />
+      <header className="mb-4 flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <Marca />
+          <p className="mt-1 truncate text-sm text-apagado">
+            {negocio.nombre} · {session?.user.email}
+          </p>
+        </div>
         <div className="w-32 shrink-0">
           <Boton variante="secundario" onClick={() => void cerrarSesion()}>
             Cerrar sesión
@@ -19,29 +31,24 @@ export function Panel() {
         </div>
       </header>
 
-      <section className="rounded-2xl border border-linea bg-white p-6 shadow-sm" aria-labelledby="titulo-negocio">
-        <h1 id="titulo-negocio" className="text-xl font-semibold">
-          {negocio.nombre}
-        </h1>
-        <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-apagado">Tu cuenta</dt>
-            <dd className="break-all font-medium">{session?.user.email}</dd>
-          </div>
-          <div>
-            <dt className="text-apagado">Tu enlace</dt>
-            <dd className="font-medium">/{negocio.slug}</dd>
-          </div>
-          <div>
-            <dt className="text-apagado">Zona horaria</dt>
-            <dd className="font-medium">{negocio.zona_horaria}</dd>
-          </div>
-        </dl>
-      </section>
+      <nav aria-label="Secciones" className="mb-6 flex gap-2 overflow-x-auto">
+        {SECCIONES.map((s) => (
+          <NavLink
+            key={s.a}
+            to={s.a}
+            end={s.fin}
+            className={({ isActive }) =>
+              `shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${
+                isActive ? 'degradado text-white' : 'border border-linea bg-white text-tinta hover:bg-marca-suave'
+              }`
+            }
+          >
+            {s.texto}
+          </NavLink>
+        ))}
+      </nav>
 
-      <p className="mt-4 text-sm text-apagado">
-        Tu cuenta y tu negocio ya funcionan. Lo próximo: tus servicios y tu página pública.
-      </p>
+      <Outlet />
     </div>
   )
 }

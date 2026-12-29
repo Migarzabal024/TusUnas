@@ -4,7 +4,11 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import { NegocioProvider, useNegocio } from './context/NegocioContext'
 import { CrearNegocio } from './pages/CrearNegocio'
 import { Ingresar } from './pages/Ingresar'
+import { Inicio } from './pages/Inicio'
+import { MiPagina } from './pages/MiPagina'
+import { PaginaPublica } from './pages/PaginaPublica'
 import { Panel } from './pages/Panel'
+import { Servicios } from './pages/Servicios'
 
 /** Exige sesión; si no la hay, lleva a ingresar. */
 function RutaProtegida() {
@@ -47,9 +51,15 @@ export default function App() {
           <Route element={<RutaProtegida />}>
             <Route path="/crear-negocio" element={<CrearNegocio />} />
             <Route element={<RequiereNegocio />}>
-              <Route path="/" element={<Panel />} />
+              <Route element={<Panel />}>
+                <Route path="/" element={<Inicio />} />
+                <Route path="/servicios" element={<Servicios />} />
+                <Route path="/pagina" element={<MiPagina />} />
+              </Route>
             </Route>
           </Route>
+          {/* Página pública de un negocio. Las palabras reservadas de la base evitan choques con las rutas de arriba. */}
+          <Route path="/:slug" element={<PaginaPublica />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>

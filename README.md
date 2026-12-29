@@ -1,9 +1,9 @@
 # TusUñas — turnos para profesionales independientes
 
-**Estado:** MVP 1, hito 1.1 (cimientos: cuenta, negocio y despliegue real).
+**Estado:** MVP 1. Hito 1.1 (cuenta, negocio y despliegue real) aprobado. Hito 1.2 (servicios y página pública) en prueba.
 El producto se construye en 3 MVP y no se avanza al siguiente hito hasta que el anterior
 esté funcionando, probado y aprobado. Ver [`docs/plan-mvp.md`](docs/plan-mvp.md) y
-[`docs/hito-1-1.md`](docs/hito-1-1.md).
+[`docs/hito-1-1.md`](docs/hito-1-1.md) y [`docs/hito-1-2.md`](docs/hito-1-2.md).
 
 ```
 apps/web/            Aplicación web (React + Vite + TypeScript + Tailwind)
@@ -25,8 +25,12 @@ El prototipo anterior (etapas 1 y 2) quedó en la rama `prototipo-etapas-1-2`. E
 2. **Solo si ya cargaste el prototipo anterior:** en **SQL Editor → New query** pegá el
    **contenido** de `supabase/reiniciar_prueba.sql` y ejecutalo. Borra los negocios y servicios
    de prueba (no los usuarios). Úsalo solo en un proyecto de pruebas.
-3. Pegá y ejecutá el **contenido** de `supabase/migrations/20261229000000_negocios_y_acceso.sql`.
-   Debe terminar con "Success". (Se pega el texto del archivo, no su nombre.)
+3. Pegá y ejecutá el **contenido** de cada archivo de `supabase/migrations/`, **en orden y de a uno**
+   (cada uno debe terminar con "Success"). Se pega el texto del archivo, no su nombre.
+   - `20261229000000_negocios_y_acceso.sql` (hito 1.1)
+   - `20261229010000_servicios_y_pagina.sql` (hito 1.2)
+
+   Si ya tenías cargado el primero, ejecutá **solo el segundo**: no borra nada.
 4. **Authentication → Sign In / Providers → Email**: activado, *Email OTP Length* en `6` y
    *Email OTP Expiration* en `600`.
 5. **Authentication → Emails → Templates**: en **Confirm signup** y en **Magic Link**, asunto
@@ -98,6 +102,24 @@ Con Supabase y Vercel configurados:
 - [ ] Recargar la página mantiene la sesión.
 - [ ] **Cerrar sesión** vuelve a "Ingresá a tu cuenta".
 - [ ] Con otro email (que también reciba correos) ese usuario no ve el negocio del primero.
+
+## Lista de verificación del hito 1.2 (la hacés vos en el sitio real)
+
+Antes: en Supabase ejecutá `supabase/migrations/20261229010000_servicios_y_pagina.sql`
+(Success) y en Vercel esperá a que el último despliegue diga **Ready**.
+
+- [ ] Entrás con tu código y aparecen las solapas **Inicio, Servicios y Mi página**.
+- [ ] En **Mi página** el botón "Publicar mi página" está apagado y dice que primero cargues un servicio.
+- [ ] En **Servicios** agregás uno (por ejemplo Semipermanente, 1 h 15 min, $ 18.000) y aparece en la lista.
+- [ ] Agregás un segundo servicio con el precio escrito `25000,50`: se muestra `$ 25.000,50`.
+- [ ] Intentás repetir un nombre ya cargado: avisa "Ya tenés un servicio activo con ese nombre."
+- [ ] Editás un precio y queda guardado al recargar la página.
+- [ ] **Quitás** un servicio (pide confirmación), aparece en "Servicios que ya no ofrezco" y lo **restaurás**.
+- [ ] En **Mi página** tocás **Publicar** y el estado pasa a "Publicada".
+- [ ] Abrís tu enlace (`https://tus-unas.vercel.app/tu-enlace`) en una **ventana privada**, sin sesión:
+      ves tu nombre y tus servicios con duración y precio, y **no** ves tu email ni los servicios quitados.
+- [ ] Con la página publicada, intentás quitar tu único servicio activo: no te deja y explica por qué.
+- [ ] **Despublicás** y el mismo enlace, en la ventana privada, dice "No encontramos esta página".
 
 ## Si algo falla
 

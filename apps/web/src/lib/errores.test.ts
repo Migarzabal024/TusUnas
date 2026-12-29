@@ -8,6 +8,18 @@ describe('traducirError', () => {
     expect(traducirError({ message: 'slug_reservado' })).toMatch(/no está disponible/)
   })
 
+  it('traduce los errores de servicios y de publicación', () => {
+    expect(
+      traducirError({ message: 'duplicate key value violates unique constraint "servicios_nombre_activo_unico"' }),
+    ).toMatch(/Ya tenés un servicio activo/)
+    expect(traducirError({ message: 'demasiados_servicios' })).toMatch(/100 servicios/)
+    expect(traducirError({ message: 'falta_servicio' })).toMatch(/al menos un servicio/)
+    expect(traducirError({ message: 'publicada_sin_servicios' })).toMatch(/último servicio/)
+    expect(
+      traducirError({ message: 'new row violates check constraint "servicios_duracion_min_check"' }),
+    ).toMatch(/Revisá los datos del servicio/)
+  })
+
   it('traduce los permisos de la base', () => {
     expect(traducirError({ message: 'new row violates row-level security policy' })).toMatch(/permiso/)
     expect(traducirError({ message: 'permission denied for table negocios' })).toMatch(/permiso/)

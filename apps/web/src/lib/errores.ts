@@ -19,6 +19,15 @@ export function traducirError(error: unknown): string {
   if (m.includes('slug_invalido')) return 'El enlace solo puede tener letras, números y guiones (de 3 a 40 caracteres).'
   if (m.includes('nombre_invalido')) return 'El nombre debe tener entre 2 y 80 caracteres.'
   if (m.includes('sin_negocio')) return 'Tu cuenta todavía no tiene un negocio.'
+  if (m.includes('servicios_nombre_activo_unico')) return 'Ya tenés un servicio activo con ese nombre.'
+  if (m.includes('demasiados_servicios')) return 'Llegaste al máximo de 100 servicios. Quitá alguno para agregar otro.'
+  if (m.includes('falta_servicio')) return 'Para publicar tu página cargá al menos un servicio.'
+  if (m.includes('publicada_sin_servicios')) {
+    return 'No podés quitar tu último servicio mientras la página está publicada. Despublicala primero o agregá otro servicio.'
+  }
+  if (m.includes('servicios_') && m.includes('check')) {
+    return 'Revisá los datos del servicio: el nombre, la duración o el precio no son válidos.'
+  }
   if (m.includes('row-level security') || m.includes('permission denied')) {
     return 'No tenés permiso para hacer eso.'
   }

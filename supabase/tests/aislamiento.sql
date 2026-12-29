@@ -95,8 +95,10 @@ select tests.ok(
   not exists (
     select 1 from information_schema.routine_privileges
     where routine_schema = 'public' and grantee in ('anon', 'PUBLIC')
+      -- pagina_publica (hito 1.2) es la única puerta de entrada de anon
+      and routine_name <> 'pagina_publica'
   ),
-  'anon y PUBLIC no pueden ejecutar ninguna función de public');
+  'anon y PUBLIC no pueden ejecutar ninguna función de public (salvo pagina_publica)');
 
 select tests.ok(
   not has_table_privilege('authenticated', 'public.negocios', 'insert')
