@@ -106,6 +106,17 @@ Abrí http://localhost:5173.
 
 Si activás el captcha en Supabase sin poner la *site key* en la app, el ingreso falla.
 
+## Publicar en internet para probar (Vercel + Supabase)
+
+1. Supabase: proyecto creado, las dos migraciones ejecutadas y el ingreso por código configurado (pasos 2 y 3 de arriba).
+2. En [Vercel](https://vercel.com): **Add New → Project**, importá este repositorio de GitHub.
+3. En la configuración del proyecto poné **Root Directory** = `apps/web` (Vercel detecta Vite solo; `vercel.json` ya incluye la redirección que necesitan las rutas como `/tu-enlace`).
+4. En **Environment Variables** cargá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (las mismas dos del `.env.local`). Nunca la clave `service_role`.
+5. **Deploy**. Vercel te da una dirección como `https://tusunas-xxxx.vercel.app`.
+6. Volvé a Supabase → **Authentication → URL Configuration**: poné esa dirección en *Site URL* y agregala también en *Redirect URLs*.
+
+El plan Hobby de Vercel es gratis pero solo para uso personal o no comercial: sirve para probar. Para cobrar a clientes hace falta otro plan o otro hosting (por ejemplo Cloudflare Pages, que ya tiene lista la redirección en `public/_redirects`).
+
 ## Pruebas
 
 ```bash
