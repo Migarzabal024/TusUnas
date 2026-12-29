@@ -59,5 +59,8 @@ export function traducirError(error: unknown): string {
     return 'No hay conexión con el servidor. Revisá tu internet.'
   }
 
-  return 'Ocurrió un error inesperado. Probá de nuevo.'
+  // Error que no reconocemos: se muestra el detalle técnico para poder diagnosticarlo.
+  return mensaje
+    ? `Ocurrió un error inesperado. Probá de nuevo. (Detalle técnico: ${mensaje.slice(0, 200)})`
+    : 'Ocurrió un error inesperado. Probá de nuevo.'
 }
