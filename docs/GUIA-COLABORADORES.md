@@ -2,6 +2,24 @@
 
 Cómo levantar TusUñas en tu computadora y cómo probarlo. Si algo de esta guía no funciona, avisá: arreglarla es parte del trabajo.
 
+## Paso a paso rápido (de cero a la app funcionando)
+
+1. **Instalá** Git y Node 20+ (https://git-scm.com y https://nodejs.org, versión LTS). Comprobá en una terminal: `git --version` y `node --version`.
+2. **Pedí acceso** al repositorio https://github.com/Migarzabal024/TusUnas (o hacé un fork).
+3. **Clonalo** y entrá a la app:
+   ```bash
+   git clone https://github.com/Migarzabal024/TusUnas.git
+   cd TusUnas/apps/web
+   npm install
+   ```
+4. **Armá tu Supabase de pruebas** (gratis, en https://supabase.com): creá un proyecto, abrí **SQL Editor** y pegá y ejecutá, **uno por uno y en orden**, todos los archivos de `supabase/migrations/` (el orden es el del nombre). Activá en **Authentication** el ingreso por email con código y los **ingresos anónimos**.
+5. **Conectá la app**: `cp .env.example .env.local` (en Windows: `copy .env.example .env.local`) y completá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con la URL y la clave pública de tu proyecto (Project Settings → Data API / API Keys). Nunca la `service_role` ni la `secret`.
+6. **Ejecutala**: `npm run dev` y abrí http://localhost:5173.
+7. **Probala**: corré `npm run typecheck && npm run lint && npm test && npm run build`. Si querés también la base y el navegador, mirá la sección 5.
+8. **Antes de subir cambios**: rama nueva, pruebas en verde, Pull Request a `main`.
+
+Nota: el correo con el código de ingreso depende del SMTP configurado en tu Supabase. Para probar rápido, en Supabase podés ver y usar el código desde el usuario creado, o configurar tu propio SMTP (ver README, "Puesta en marcha").
+
 ## 1. Qué es
 
 TusUñas es una aplicación de turnos para profesionales independientes (arrancamos con manicuras). La profesional se registra con un código que le llega por email, arma sus servicios y su agenda, y comparte un enlace. Sus clientas piden turno desde ese enlace **sin crear cuenta** (solo nombre y teléfono). El precio se paga en el turno.
