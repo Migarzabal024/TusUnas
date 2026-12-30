@@ -1,6 +1,6 @@
 # Hito 1.4 — Pedidos de turno y aceptar/rechazar
 
-Estado: **construido, en prueba del usuario** (no se pasa al 1.5 hasta su aprobación escrita).
+Estado: **hito terminado**. Aprobado por la profesional el 29/12/2026.
 
 ## Reglas (T1 a T14)
 
@@ -37,7 +37,7 @@ La clienta no tiene cuenta, pero para que el captcha y los límites se hagan en 
 ## Fuera de este hito (a propósito)
 
 Cancelar, marcar finalizado o ausente, botón de WhatsApp, editar un turno, cancelación por la clienta, y que un bloqueo nuevo cancele turnos ya
-tomados. Se proponen para el hito 1.5 y se discuten antes.
+tomados. Se proponen para el hito 1.6 (clientas y contacto) y se discuten antes.
 
 ## Puerta de calidad
 
@@ -46,5 +46,5 @@ tomados. Se proponen para el hito 1.5 y se discuten antes.
 | Reglas T1 a T12 en la base | 117 comprobaciones nuevas (344 en total, `supabase/tests/run_local.sh`) y 4 pruebas con fallas inyectadas, todas detectadas | Pasan |
 | Aplicación: tipos, linter, pruebas y build | 112 pruebas | Pasan |
 | Flujo en el navegador (22 pasos del pedido de turnos + 20 del calendario) | Servidor simulado, clientas en ventanas separadas, mouse y toque | Pasa |
-| Funciona desplegado de verdad | Lista de verificación del README | Pendiente (usuario) |
-| Aprobación | Mensaje escrito de la profesional | Pendiente |
+| Funciona desplegado de verdad | Lista de verificación del README | Pasó el 29/12/2026 (probado por la profesional y una clienta) |
+| Aprobación | Respuesta escrita de la profesional | **Aprobado el 29/12/2026** |

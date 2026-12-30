@@ -46,8 +46,9 @@ WhatsApp en este MVP es solo un enlace que abre el chat. No hay mensajes automá
 | 1.2 | Servicios y página pública (E2, E3) | Una persona sin cuenta ve la página publicada |
 | 1.3 | Agenda: habilitar o pausar, rangos y bloqueos (E4) | Los horarios que ve la clienta respetan rangos y bloqueos |
 | 1.4 | Pedidos de turno y aceptar o rechazar (E5, E6) | Dos clientas no pueden tomar el mismo horario |
-| 1.5 | Clientas y contacto (E7) | Cada profesional ve solo sus clientas |
-| 1.6 | Prueba real con una manicurista usando la app una semana | Sin errores graves abiertos |
+| 1.5 | Adicionales con precio y tiempo extra, y carga rápida de lunes a viernes en la agenda (agregado el 29/12/2026 a pedido de la profesional) | Los horarios ofrecidos respetan la duración total con adicionales |
+| 1.6 | Clientas y contacto (E7) | Cada profesional ve solo sus clientas |
+| 1.7 | Prueba real con una manicurista usando la app una semana | Sin errores graves abiertos |
 
 ### Fuera del MVP 1
 
@@ -117,4 +118,4 @@ El hito 3.1 va primero a propósito: da valor sin costos de terceros. WhatsApp s
 ## 8. Estado
 
 - Plan aprobado el 29/12/2026. Decisiones P1 a P4 tomadas
-- Hito 1.1 aprobado el 29/12/2026. Hito 1.2 aprobado el 29/12/2026. Hito 1.3 aprobado el 29/12/2026. Hito 1.4 construido y en prueba: no se pasa al 1.5 hasta su aprobación escrita.
+- Hito 1.1 aprobado el 29/12/2026. Hito 1.2 aprobado el 29/12/2026. Hito 1.3 aprobado el 29/12/2026. Hito 1.4 aprobado el 29/12/2026. Hito 1.5 en curso (adicionales y carga rápida de la semana): no se pasa al 1.6 hasta aprobar su puerta de calidad.
