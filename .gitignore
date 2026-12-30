@@ -16,3 +16,4 @@ supabase/.branches/
 # Sistema
 .DS_Store
 Thumbs.db
+e2e/capturas/

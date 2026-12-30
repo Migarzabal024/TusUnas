@@ -3,9 +3,12 @@
 **Estado:** MVP 1. Hitos 1.1 (cuenta y negocio), 1.2 (servicios y página pública) y 1.3 (agenda) aprobados. Hito 1.4 (pedido de turnos y calendario) aprobado. Hito 1.5 (adicionales y carga rápida de la semana) construido, en prueba.
 El producto se construye en 3 MVP y no se avanza al siguiente hito hasta que el anterior
 esté funcionando, probado y aprobado. Ver [`docs/plan-mvp.md`](docs/plan-mvp.md) y
-[`docs/hito-1-1.md`](docs/hito-1-1.md) y [`docs/hito-1-2.md`](docs/hito-1-2.md) y [`docs/hito-1-3.md`](docs/hito-1-3.md).
+Detalle de cada hito: [`1.1`](docs/hito-1-1.md), [`1.2`](docs/hito-1-2.md), [`1.3`](docs/hito-1-3.md), [`1.4`](docs/hito-1-4.md), [`1.5`](docs/hito-1-5.md).
+
+**¿Te sumás al proyecto?** Leé la [guía para colaboradores](docs/GUIA-COLABORADORES.md): cómo ejecutarlo y cómo probarlo.
 
 ```
+e2e/                 Pruebas de navegador (con Supabase simulado)
 apps/web/            Aplicación web (React + Vite + TypeScript + Tailwind)
 supabase/migrations/ Esquema de la base (única fuente de verdad)
 supabase/templates/  Correo con el código de ingreso
@@ -93,6 +96,9 @@ cd apps/web && npm run typecheck && npm run lint && npm test && npm run build
 
 # Base de datos (necesita un Postgres local con psql y createdb)
 PGUSER=postgres supabase/tests/run_local.sh
+
+# Navegador (ver e2e/README.md; necesita Python y Playwright)
+e2e/ejecutar.sh
 ```
 
 ## Lista de verificación del hito 1.1 (la hacés vos en el sitio real)
