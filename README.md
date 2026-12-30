@@ -20,6 +20,42 @@ docs/                Plan, hitos y material de referencia
 El prototipo anterior (etapas 1 y 2) quedó en la rama `prototipo-etapas-1-2`. En
 `docs/referencia/` están su documentación, la demo interactiva y las capturas de diseño.
 
+## Qué necesitás para usar, probar o trabajar en el proyecto
+
+Todo es gratuito para probar. Hay tres niveles: elegí hasta dónde querés llegar.
+
+### Programas que tenés que tener instalados
+
+| Programa | Para qué | Obligatorio | Dónde |
+| --- | --- | --- | --- |
+| **Git** | Bajar y subir el código | Sí | https://git-scm.com |
+| **Node.js 20 o más** (versión LTS, trae `npm`) | Ejecutar y probar la aplicación | Sí | https://nodejs.org |
+| Un editor de código (por ejemplo **VS Code**) | Ver y editar archivos | Recomendado | https://code.visualstudio.com |
+| **PostgreSQL 16** (con `psql`) | Correr las pruebas de la base de datos en tu computadora | Solo para trabajar en la base | https://www.postgresql.org/download |
+| **Python 3.11 o más** + Playwright (`pip install playwright` y `playwright install chromium`) | Pruebas de navegador (`e2e/`) | Solo para esas pruebas | https://www.python.org |
+
+### Cuentas que tenés que crear (todas gratis)
+
+| Cuenta | Para qué | Cuándo hace falta | Dónde |
+| --- | --- | --- | --- |
+| **GitHub** | Acceder al repositorio. El dueño te tiene que dar acceso (invitación como colaborador) o podés hacer un fork | Siempre para trabajar en el código | https://github.com |
+| **Supabase** | Base de datos, ingreso por código y reglas de seguridad. **Cada persona crea su propio proyecto de pruebas**; no se comparten cuentas ni claves | Para usar y probar la app de verdad | https://supabase.com |
+| **Vercel** | Publicar la app en internet con una dirección propia | Solo si querés publicarla; para probar en tu computadora no hace falta | https://vercel.com |
+| **Resend** (o un Gmail propio) | Enviar el correo con el código de ingreso (SMTP). Resend gratis solo entrega al email de la cuenta que lo creó | Solo si otras personas se van a registrar como profesionales | https://resend.com |
+| **Cloudflare** (Turnstile) | Captcha contra abuso | Solo antes de abrir la app al público (hito 1.8) | https://cloudflare.com |
+
+### Qué necesitás según lo que quieras hacer
+
+- **Ver cómo es la app, sin cuentas:** Git + Node, y correr `e2e/ejecutar.sh` (necesita Python y Playwright). Usa un Supabase simulado.
+- **Usar y probar la app real:** Git + Node + tu proyecto de Supabase (+ Vercel si querés publicarla). Seguí "Puesta en marcha" más abajo.
+- **Trabajar en el código:** lo anterior + cuenta de GitHub con acceso al repositorio + PostgreSQL si tocás la base. Leé la [guía para colaboradores](docs/GUIA-COLABORADORES.md).
+
+### Qué se comparte y qué NO
+
+- Se comparte el **repositorio** (código y migraciones). Quien lo recibe arma su propio Supabase corriendo las migraciones.
+- **Nunca** se comparten ni se suben al repositorio: el archivo `.env.local`, la clave `service_role` o `secret` de Supabase, las claves de Resend/SMTP ni la secreta de Turnstile. En la aplicación solo va la clave pública (*publishable* / *anon*).
+- Para que una clienta pida un turno **no necesita cuenta ni instalar nada**: solo el enlace público de la profesional.
+
 ## Puesta en marcha (todo gratis)
 
 ### 1. Supabase
