@@ -47,8 +47,9 @@ WhatsApp en este MVP es solo un enlace que abre el chat. No hay mensajes automá
 | 1.3 | Agenda: habilitar o pausar, rangos y bloqueos (E4) | Los horarios que ve la clienta respetan rangos y bloqueos |
 | 1.4 | Pedidos de turno y aceptar o rechazar (E5, E6) | Dos clientas no pueden tomar el mismo horario |
 | 1.5 | Adicionales con precio y tiempo extra, y carga rápida de lunes a viernes en la agenda (agregado el 29/12/2026 a pedido de la profesional) | Los horarios ofrecidos respetan la duración total con adicionales |
-| 1.6 | Clientas y contacto (E7) | Cada profesional ve solo sus clientas |
-| 1.7 | Prueba real con una manicurista usando la app una semana | Sin errores graves abiertos |
+| 1.6 | La clienta ve y guarda su turno, y puede comentar qué quiere hacerse (agregado el 29/12/2026 a pedido de la profesional): enlace privado por turno con su estado, botón "Agregar a Google Calendar" (y archivo de calendario para otras apps), lista de sus turnos en su celular, y un comentario opcional por turno que ve la profesional en Turnos y en el calendario | Quien tiene el enlace ve solo ese turno; nadie más ve turnos ajenos; el comentario llega a la profesional |
+| 1.7 | Clientas y contacto (E7) | Cada profesional ve solo sus clientas |
+| 1.8 | Prueba real con una manicurista usando la app una semana | Sin errores graves abiertos |
 
 ### Fuera del MVP 1
 
@@ -118,4 +119,4 @@ El hito 3.1 va primero a propósito: da valor sin costos de terceros. WhatsApp s
 ## 8. Estado
 
 - Plan aprobado el 29/12/2026. Decisiones P1 a P4 tomadas
-- Hito 1.1 aprobado el 29/12/2026. Hito 1.2 aprobado el 29/12/2026. Hito 1.3 aprobado el 29/12/2026. Hito 1.4 aprobado el 29/12/2026. Hito 1.5 construido y en prueba (adicionales y carga rápida de la semana): no se pasa al 1.6 hasta su aprobación escrita.
+- Hito 1.1 aprobado el 29/12/2026. Hito 1.2 aprobado el 29/12/2026. Hito 1.3 aprobado el 29/12/2026. Hito 1.4 aprobado el 29/12/2026. Hito 1.5 construido y en prueba (adicionales y carga rápida de la semana): no se pasa al 1.6 hasta su aprobación escrita. Hito 1.6 definido (enlace privado del turno + Google Calendar + comentario), sin construir; clientas pasa a 1.7 y la prueba real a 1.8.

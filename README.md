@@ -1,6 +1,6 @@
 # TusUñas — turnos para profesionales independientes
 
-**Estado:** MVP 1. Hitos 1.1 (cuenta y negocio), 1.2 (servicios y página pública) y 1.3 (agenda) aprobados. Hito 1.4 (pedido de turnos y calendario) aprobado. Hito 1.5 (adicionales y carga rápida de la semana) construido, en prueba.
+**Estado:** MVP 1. Hitos 1.1 (cuenta y negocio), 1.2 (servicios y página pública) y 1.3 (agenda) aprobados. Hito 1.4 (pedido de turnos y calendario) aprobado. Hito 1.5 (adicionales y carga rápida de la semana) construido, en prueba. Próximo (después de aprobar el 1.5): hito 1.6, la clienta ve su turno con un enlace privado y lo agrega a Google Calendar, y puede dejar un comentario.
 El producto se construye en 3 MVP y no se avanza al siguiente hito hasta que el anterior
 esté funcionando, probado y aprobado. Ver [`docs/plan-mvp.md`](docs/plan-mvp.md) y
 Detalle de cada hito: [`1.1`](docs/hito-1-1.md), [`1.2`](docs/hito-1-2.md), [`1.3`](docs/hito-1-3.md), [`1.4`](docs/hito-1-4.md), [`1.5`](docs/hito-1-5.md).
@@ -180,7 +180,7 @@ Tené la página publicada, la agenda habilitada y algún horario cargado. Para 
 - [ ] Un pedido que no respondés **vence solo** (a las 12 horas o al llegar la hora del turno) y su horario se libera. Para no esperar, tomá nota y revisalo mañana; no es obligatorio hoy.
 - [ ] Pausás la agenda: ya no se puede pedir turno.
 
-Pendiente antes de abrir al público (hito 1.7): captcha de Cloudflare Turnstile (clave pública `VITE_TURNSTILE_SITE_KEY` en Vercel;
+Pendiente antes de abrir al público (hito 1.8): captcha de Cloudflare Turnstile (clave pública `VITE_TURNSTILE_SITE_KEY` en Vercel;
 el secreto va en Supabase → Authentication → Attack Protection) y un SMTP propio. Ambos están fuera de este hito.
 
 ## Lista de verificación del hito 1.5 (la hacés vos en el sitio real)
