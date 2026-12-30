@@ -9,7 +9,7 @@ import {
   hoyEnZona,
   validarRango,
 } from '../lib/agenda'
-import type { Bloqueo, HorarioAtencion } from '../lib/agenda'
+import type { Bloqueo, HorarioAtencion, ValorBloqueo } from '../lib/agenda'
 import {
   celdaDePosicion,
   diaDeSemana,
@@ -23,7 +23,8 @@ import {
 } from '../lib/calendario'
 import type { Segmento } from '../lib/calendario'
 import { sumarDias } from '../lib/agenda'
-import { estadoVisible, tiempoRestante } from '../lib/turnos'
+import { descripcionTurno, estadoVisible, tiempoRestante } from '../lib/turnos'
+import { formatoDuracion, formatoPrecio } from '../lib/servicios'
 import type { Turno } from '../lib/turnos'
 import { mostrarWhatsApp } from '../lib/telefono'
 import { Aviso, Boton, CLASE_CAMPO } from './ui'
@@ -42,11 +43,12 @@ interface Props {
   alAgregar: (dia: number, desde: number, hasta: number) => Promise<string | null>
   alQuitar: (id: string) => Promise<string | null>
   alQuitarBloqueo: (id: string) => Promise<string | null>
+  alBloquear: (valor: ValorBloqueo) => Promise<string | null>
   alResponder: (turno: Turno, aceptar: boolean) => Promise<string | null>
 }
 
 type Seleccion =
-  | { tipo: 'nuevo'; dia: number; fecha: string; desde: number; hasta: number }
+  | { tipo: 'nuevo'; dia: number; fecha: string; desde: number; hasta: number; modo: 'atender' | 'bloquear' }
   | { tipo: 'horario'; id: string }
   | { tipo: 'turno'; id: string }
   | { tipo: 'bloqueo'; id: string }
@@ -59,15 +61,23 @@ interface Arrastre {
 
 function FormularioNuevo({
   dia,
+  fecha,
   inicial,
+  modoInicial,
   alAgregar,
+  alBloquear,
   alCerrar,
 }: {
   dia: number
+  fecha: string
   inicial: Segmento
+  modoInicial: 'atender' | 'bloquear'
   alAgregar: Props['alAgregar']
+  alBloquear: Props['alBloquear']
   alCerrar: () => void
 }) {
+  const [modo, setModo] = useState<'atender' | 'bloquear'>(modoInicial)
+  const [motivo, setMotivo] = useState('')
   const [desde, setDesde] = useState(inicial.desde)
   const [hasta, setHasta] = useState(inicial.hasta)
   const [error, setError] = useState<string | null>(null)
@@ -77,8 +87,18 @@ function FormularioNuevo({
   async function guardar() {
     const e = validarRango(desde, hasta)
     if (e) return setError(e)
+    if (motivo.trim().length > 100) return setError('El motivo puede tener hasta 100 caracteres.')
     setEnviando(true)
-    const mensaje = await alAgregar(dia, desde, hasta)
+    const mensaje =
+      modo === 'atender'
+        ? await alAgregar(dia, desde, hasta)
+        : await alBloquear({
+            p_fecha_desde: fecha,
+            p_min_desde: desde,
+            p_fecha_hasta: fecha,
+            p_min_hasta: hasta,
+            p_motivo: motivo.trim() === '' ? null : motivo.trim(),
+          })
     setEnviando(false)
     if (mensaje) setError(mensaje)
     else alCerrar()
@@ -86,7 +106,34 @@ function FormularioNuevo({
 
   return (
     <div className="space-y-3">
-      <p className="text-sm font-medium">Atender los {nombre}s, todas las semanas</p>
+      <div role="group" aria-label="Qué querés hacer con este horario" className="flex gap-2">
+        {(
+          [
+            ['atender', 'Atender'],
+            ['bloquear', 'No atender (bloquear)'],
+          ] as const
+        ).map(([valor, texto]) => (
+          <button
+            key={valor}
+            type="button"
+            aria-pressed={modo === valor}
+            onClick={() => {
+              setModo(valor)
+              setError(null)
+            }}
+            className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${
+              modo === valor
+                ? 'degradado border-transparent text-white'
+                : 'border-linea bg-marca-suave text-marca-oscuro hover:border-marca'
+            }`}
+          >
+            {texto}
+          </button>
+        ))}
+      </div>
+      <p className="text-sm font-medium">
+        {modo === 'atender' ? `Atender los ${nombre}s, todas las semanas` : `Bloquear solo el ${formatoFecha(fecha)}`}
+      </p>
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="cal-desde" className="mb-1 block text-sm font-medium">
@@ -129,10 +176,37 @@ function FormularioNuevo({
           </select>
         </div>
       </div>
+      <button
+        type="button"
+        onClick={() => {
+          setDesde(0)
+          setHasta(1440)
+          setError(null)
+        }}
+        className="rounded-full border border-linea px-3 py-1 text-xs font-medium hover:bg-marca-suave"
+      >
+        Todo el día
+      </button>
+      {modo === 'bloquear' && (
+        <div>
+          <label htmlFor="cal-motivo" className="mb-1 block text-sm font-medium">
+            Motivo (opcional)
+          </label>
+          <input
+            id="cal-motivo"
+            type="text"
+            maxLength={100}
+            value={motivo}
+            onChange={(e) => setMotivo(e.target.value)}
+            className={CLASE_CAMPO}
+            placeholder="Vacaciones, trámite, descanso…"
+          />
+        </div>
+      )}
       {error && <Aviso tipo="error">{error}</Aviso>}
       <div className="flex flex-col gap-2 sm:flex-row">
         <Boton onClick={() => void guardar()} disabled={enviando}>
-          {enviando ? 'Guardando…' : 'Agregar horario'}
+          {enviando ? 'Guardando…' : modo === 'atender' ? 'Agregar horario' : 'Bloquear este horario'}
         </Boton>
         <Boton variante="secundario" onClick={alCerrar}>
           Cancelar
@@ -151,6 +225,7 @@ export function CalendarioSemanal({
   alAgregar,
   alQuitar,
   alQuitarBloqueo,
+  alBloquear,
   alResponder,
 }: Props) {
   const [ahoraIso, setAhoraIso] = useState(() => new Date().toISOString())
@@ -196,13 +271,10 @@ export function CalendarioSemanal({
   function abrirNuevo(fecha: string, r: Segmento) {
     setError(null)
     setConfirmaRechazo(false)
-    setSeleccion({
-      tipo: 'nuevo',
-      dia: diaDeSemana(fecha),
-      fecha,
-      desde: r.desde,
-      hasta: r.hasta,
-    })
+    const dia = diaDeSemana(fecha)
+    // Si lo marcado cae adentro de un horario de atención, lo habitual es querer sacar ese rato (bloquear).
+    const dentro = horarios.some((h) => h.dia_semana === dia && h.desde_min <= r.desde && h.hasta_min >= r.hasta)
+    setSeleccion({ tipo: 'nuevo', dia, fecha, desde: r.desde, hasta: r.hasta, modo: dentro ? 'bloquear' : 'atender' })
   }
 
   function alBajar(e: EventoPuntero<HTMLElement>, fecha: string) {
@@ -339,22 +411,28 @@ export function CalendarioSemanal({
                     onClick={(e) => alTocar(e, fecha)}
                   >
                     {delDia.map((h) => (
-                      <button
+                      // El horario es un fondo: se puede arrastrar o tocar encima para bloquear un rato.
+                      // Solo la etiqueta de arriba es un botón (para ver el horario y quitarlo).
+                      <div
                         key={h.id}
-                        type="button"
-                        onPointerDown={detenerPuntero}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setError(null)
-                          setConfirmaRechazo(false)
-                          setSeleccion({ tipo: 'horario', id: h.id })
-                        }}
-                        aria-label={`Horario de atención de ${formatoMinutos(h.desde_min)} a ${formatoMinutos(h.hasta_min)}`}
-                        className={`absolute inset-x-0.5 z-10 overflow-hidden rounded-md border-l-4 border-marca bg-marca-suave/80 px-1 text-left text-[10px] font-medium text-marca-oscuro hover:bg-marca-suave ${pasado ? 'opacity-50' : ''}`}
+                        className={`pointer-events-none absolute inset-x-0.5 z-10 rounded-md border-l-4 border-marca bg-marca-suave/80 ${pasado ? 'opacity-50' : ''}`}
                         style={pos({ desde: h.desde_min, hasta: h.hasta_min })}
                       >
-                        {formatoMinutos(h.desde_min)}–{formatoMinutos(h.hasta_min)}
-                      </button>
+                        <button
+                          type="button"
+                          onPointerDown={detenerPuntero}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setError(null)
+                            setConfirmaRechazo(false)
+                            setSeleccion({ tipo: 'horario', id: h.id })
+                          }}
+                          aria-label={`Horario de atención de ${formatoMinutos(h.desde_min)} a ${formatoMinutos(h.hasta_min)}`}
+                          className="pointer-events-auto block max-w-full truncate rounded-br-md bg-marca-suave px-1 text-left text-[10px] font-medium leading-[14px] text-marca-oscuro hover:underline"
+                        >
+                          {formatoMinutos(h.desde_min)}–{formatoMinutos(h.hasta_min)}
+                        </button>
+                      </div>
                     ))}
 
                     {bloqueos.map((b) => {
@@ -456,8 +534,11 @@ export function CalendarioSemanal({
             <FormularioNuevo
               key={`${seleccion.fecha}-${seleccion.desde}-${seleccion.hasta}`}
               dia={seleccion.dia}
+              fecha={seleccion.fecha}
               inicial={{ desde: seleccion.desde, hasta: seleccion.hasta }}
+              modoInicial={seleccion.modo}
               alAgregar={alAgregar}
+              alBloquear={alBloquear}
               alCerrar={cerrar}
             />
           )}
@@ -534,7 +615,8 @@ export function CalendarioSemanal({
             <>
               <div className="text-sm">
                 <p className="font-semibold">
-                  {turnoSel.servicio_nombre} · {turnoSel.duracion_min} min
+                  {descripcionTurno(turnoSel)} · {formatoDuracion(turnoSel.duracion_min)} ·{' '}
+                  {formatoPrecio(turnoSel.precio)}
                 </p>
                 <p className="mt-1 font-medium text-marca-oscuro">
                   {new Intl.DateTimeFormat('es-AR', {

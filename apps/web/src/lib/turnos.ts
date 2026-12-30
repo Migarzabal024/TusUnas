@@ -1,3 +1,5 @@
+import type { AdicionalDeTurno } from './adicionales'
+
 export type EstadoTurno = 'pendiente' | 'confirmada' | 'rechazada' | 'vencida' | 'cancelada' | 'finalizada' | 'ausente'
 
 export interface Turno {
@@ -5,6 +7,7 @@ export interface Turno {
   servicio_nombre: string
   duracion_min: number
   precio: number
+  adicionales: AdicionalDeTurno[]
   inicio: string
   fin: string
   estado: EstadoTurno
@@ -15,7 +18,7 @@ export interface Turno {
 }
 
 export const COLUMNAS_TURNO =
-  'id, servicio_nombre, duracion_min, precio, inicio, fin, estado, cliente_nombre, cliente_telefono, vence_en, creado_en'
+  'id, servicio_nombre, duracion_min, precio, adicionales, inicio, fin, estado, cliente_nombre, cliente_telefono, vence_en, creado_en'
 
 export const ETIQUETA_ESTADO: Record<EstadoTurno, string> = {
   pendiente: 'Pendiente',
@@ -68,4 +71,9 @@ export function tiempoRestante(venceEn: string, ahora: Date = new Date()): strin
   if (h === 0) return `${m} min`
   if (m === 0) return `${h} h`
   return `${h} h ${m} min`
+}
+
+/** "Semipermanente + Diseño de uñas + Retiro de esmalte". */
+export function descripcionTurno(t: Pick<Turno, 'servicio_nombre' | 'adicionales'>): string {
+  return [t.servicio_nombre, ...(t.adicionales ?? []).map((a) => a.nombre)].join(' + ')
 }

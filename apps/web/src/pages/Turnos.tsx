@@ -7,14 +7,14 @@ import { traducirError } from '../lib/errores'
 import { formatoDuracion, formatoPrecio } from '../lib/servicios'
 import { supabase } from '../lib/supabase'
 import { mostrarWhatsApp } from '../lib/telefono'
-import { ETIQUETA_ESTADO, estadoVisible, segmentarTurnos, tiempoRestante } from '../lib/turnos'
+import { ETIQUETA_ESTADO, descripcionTurno, estadoVisible, segmentarTurnos, tiempoRestante } from '../lib/turnos'
 import type { Turno } from '../lib/turnos'
 
 function DatosTurno({ t, zona }: { t: Turno; zona: string }) {
   return (
     <div className="min-w-0 text-sm">
       <p className="font-semibold">
-        {t.servicio_nombre} · {formatoDuracion(t.duracion_min)} · {formatoPrecio(t.precio)}
+        {descripcionTurno(t)} · {formatoDuracion(t.duracion_min)} · {formatoPrecio(t.precio)}
       </p>
       <p className="mt-1 font-medium text-marca-oscuro">{formatoFechaHora(t.inicio, zona)}</p>
       <p className="mt-1">
@@ -97,7 +97,8 @@ export function Turnos() {
         <div>
           <h1 className="text-xl font-semibold">Turnos</h1>
           <p className="mt-1 text-sm text-apagado">
-            Los pedidos de tus clientas. Horas de {zona}. Un pedido sin respuesta vence a las 12 horas o cuando llega la hora del turno.
+            Los pedidos de tus clientas. Horas de {zona}. Un pedido sin respuesta vence a las 12 horas o cuando llega la
+            hora del turno.
           </p>
         </div>
         <div className="w-32 shrink-0">
@@ -124,9 +125,14 @@ export function Turnos() {
                   Respondé antes de {formatoFechaHora(t.vence_en, zona)} (te quedan {tiempoRestante(t.vence_en)}).
                 </p>
                 {rechazando === t.id ? (
-                  <div className="mt-3 space-y-2 rounded-xl bg-marca-suave p-3" role="alertdialog" aria-label={`Rechazar a ${t.cliente_nombre}`}>
+                  <div
+                    className="mt-3 space-y-2 rounded-xl bg-marca-suave p-3"
+                    role="alertdialog"
+                    aria-label={`Rechazar a ${t.cliente_nombre}`}
+                  >
                     <p className="text-sm">
-                      ¿Rechazar el pedido de <strong>{t.cliente_nombre}</strong>? El horario queda libre para otras clientas.
+                      ¿Rechazar el pedido de <strong>{t.cliente_nombre}</strong>? El horario queda libre para otras
+                      clientas.
                     </p>
                     <div className="flex flex-col gap-2 sm:flex-row">
                       <Boton variante="peligro" disabled={trabajando === t.id} onClick={() => void responder(t, false)}>
@@ -177,7 +183,7 @@ export function Turnos() {
             {anteriores.map((t) => (
               <li key={t.id} className="border-t border-linea pt-3 text-sm first:border-t-0 first:pt-0">
                 <p className="font-medium">
-                  {t.cliente_nombre} · {t.servicio_nombre}
+                  {t.cliente_nombre} · {descripcionTurno(t)}
                 </p>
                 <p className="text-apagado">
                   {formatoFechaHora(t.inicio, zona)} · {ETIQUETA_ESTADO[estadoVisible(t)]}

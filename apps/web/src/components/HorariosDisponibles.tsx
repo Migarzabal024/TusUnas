@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { formatoFecha, formatoFechaHora, hoyEnZona, sumarDias } from '../lib/agenda'
+import { formatoExtra, totalesConAdicionales } from '../lib/adicionales'
 import { traducirError } from '../lib/errores'
 import type { PaginaPublica } from '../lib/pagina'
 import { formatoDuracion, formatoPrecio } from '../lib/servicios'
@@ -25,8 +26,10 @@ export function HorariosDisponibles({ pagina }: { pagina: PaginaPublica }) {
   const [pedido, setPedido] = useState<TurnoPedido | null>(null)
   const [recarga, setRecarga] = useState(0)
   const [choque, setChoque] = useState(false)
+  const [elegidos, setElegidos] = useState<string[]>([])
 
-  const clave = `${pagina.slug}|${servicioId}|${fecha}`
+  const idsAdicionales = elegidos.filter((id) => pagina.adicionales.some((a) => a.id === id)).sort()
+  const clave = `${pagina.slug}|${servicioId}|${fecha}|${idsAdicionales.join(',')}`
   const fechaValida = /^\d{4}-\d{2}-\d{2}$/.test(fecha) && fecha >= hoy && fecha <= maximo
 
   useEffect(() => {
@@ -37,6 +40,7 @@ export function HorariosDisponibles({ pagina }: { pagina: PaginaPublica }) {
         p_slug: pagina.slug,
         p_servicio_id: servicioId,
         p_fecha: fecha,
+        p_adicionales: idsAdicionales,
       })
       .then(({ data, error }) => {
         if (!vigente) return
@@ -46,6 +50,8 @@ export function HorariosDisponibles({ pagina }: { pagina: PaginaPublica }) {
     return () => {
       vigente = false
     }
+    // idsAdicionales va dentro de la clave
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [pagina.slug, servicioId, fecha, fechaValida, clave, recarga])
 
   if (pagina.servicios.length === 0) return null
@@ -63,17 +69,23 @@ export function HorariosDisponibles({ pagina }: { pagina: PaginaPublica }) {
           <strong>{pedido.negocio}</strong> para el{' '}
           <strong>{formatoFechaHora(pedido.inicio, pagina.zona_horaria)}</strong>.
         </p>
+        {pedido.adicionales.length > 0 && (
+          <p className="text-sm">
+            Con los adicionales: <strong>{pedido.adicionales.map((a) => a.nombre).join(', ')}</strong>.
+          </p>
+        )}
         <p className="text-sm">
           El turno queda <strong>pendiente</strong> hasta que lo confirme. Te va a avisar por WhatsApp al teléfono que
           dejaste. Si no responde antes del {formatoFechaHora(pedido.vence_en, pagina.zona_horaria)}, el pedido vence y
           el horario se libera.
         </p>
-        <p className="text-sm">Precio: {formatoPrecio(pedido.precio)}, se paga en el turno.</p>
+        <p className="text-sm">Precio total: {formatoPrecio(pedido.precio)}, se paga en el turno.</p>
         <Boton
           variante="secundario"
           onClick={() => {
             setPedido(null)
             setHora(null)
+            setElegidos([])
             setRecarga((n) => n + 1)
           }}
         >
@@ -84,6 +96,8 @@ export function HorariosDisponibles({ pagina }: { pagina: PaginaPublica }) {
   }
   const actual = resultado?.clave === clave ? resultado : null
   const servicio = pagina.servicios.find((s) => s.id === servicioId)
+  const adicionalesElegidos = pagina.adicionales.filter((a) => idsAdicionales.includes(a.id))
+  const total = servicio ? totalesConAdicionales(servicio, adicionalesElegidos) : null
 
   return (
     <section aria-labelledby="titulo-horarios" className="space-y-3">
@@ -132,6 +146,35 @@ export function HorariosDisponibles({ pagina }: { pagina: PaginaPublica }) {
         </div>
       </div>
 
+      {pagina.adicionales.length > 0 && (
+        <fieldset className="space-y-2 rounded-2xl border border-linea p-3">
+          <legend className="px-1 text-sm font-medium">Adicionales (opcional)</legend>
+          {pagina.adicionales.map((a) => (
+            <label key={a.id} className="flex cursor-pointer items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={elegidos.includes(a.id)}
+                onChange={(e) => {
+                  setElegidos((actual) => (e.target.checked ? [...actual, a.id] : actual.filter((x) => x !== a.id)))
+                  setHora(null)
+                  setChoque(false)
+                }}
+                className="mt-0.5 h-4 w-4 accent-[var(--color-marca)]"
+              />
+              <span className="min-w-0">
+                <span className="font-medium">{a.nombre}</span>{' '}
+                <span className="text-apagado">{formatoExtra(a.precio_extra, a.duracion_extra_min)}</span>
+              </span>
+            </label>
+          ))}
+          {total && servicio && adicionalesElegidos.length > 0 && (
+            <p className="border-t border-linea pt-2 text-sm font-semibold text-marca-oscuro" aria-live="polite">
+              Total: {formatoPrecio(total.precio)} · {formatoDuracion(total.duracion_min)}
+            </p>
+          )}
+        </fieldset>
+      )}
+
       {!fechaValida ? (
         <p className="text-sm text-apagado">Elegí un día entre hoy y los próximos 60 días.</p>
       ) : !actual ? (
@@ -148,7 +191,7 @@ export function HorariosDisponibles({ pagina }: { pagina: PaginaPublica }) {
         <div>
           <p className="mb-2 text-sm text-apagado">
             {formatoFecha(fecha)}
-            {servicio ? ` · ${servicio.nombre} (${formatoDuracion(servicio.duracion_min)})` : ''}
+            {servicio && total ? ` · ${servicio.nombre} (${formatoDuracion(total.duracion_min)})` : ''}
           </p>
           <ul className="flex flex-wrap gap-2" aria-label="Horas libres">
             {actual.horas?.map((h) => (
@@ -182,6 +225,7 @@ export function HorariosDisponibles({ pagina }: { pagina: PaginaPublica }) {
                 key={`${clave}|${hora}`}
                 slug={pagina.slug}
                 servicioId={servicioId}
+                adicionales={idsAdicionales}
                 fecha={fecha}
                 hora={hora}
                 zona={pagina.zona_horaria}

@@ -1,3 +1,5 @@
+import { COLUMNAS_ADICIONAL } from './adicionales'
+import type { Adicional } from './adicionales'
 import { COLUMNAS_BLOQUEO, COLUMNAS_HORARIO, ordenarHorarios } from './agenda'
 import type { Bloqueo, HorarioAtencion } from './agenda'
 import { traducirError } from './errores'
@@ -20,10 +22,7 @@ export async function consultarServicios(): Promise<{ servicios: Servicio[] | nu
 
 /** Rangos de atención del negocio del usuario. */
 export async function consultarHorarios(): Promise<{ horarios: HorarioAtencion[] | null; error: string | null }> {
-  const { data, error } = await supabase
-    .from('horarios_atencion')
-    .select(COLUMNAS_HORARIO)
-    .returns<HorarioAtencion[]>()
+  const { data, error } = await supabase.from('horarios_atencion').select(COLUMNAS_HORARIO).returns<HorarioAtencion[]>()
   if (error) return { horarios: null, error: traducirError(error) }
   return { horarios: ordenarHorarios(data), error: null }
 }
@@ -51,4 +50,15 @@ export async function consultarTurnos(): Promise<{ turnos: Turno[] | null; error
     .returns<Turno[]>()
   if (error) return { turnos: null, error: traducirError(error) }
   return { turnos: data, error: null }
+}
+
+/** Adicionales del negocio del usuario (la RLS filtra), activos y quitados. */
+export async function consultarAdicionales(): Promise<{ adicionales: Adicional[] | null; error: string | null }> {
+  const { data, error } = await supabase
+    .from('adicionales')
+    .select(COLUMNAS_ADICIONAL)
+    .order('creado_en', { ascending: true })
+    .returns<Adicional[]>()
+  if (error) return { adicionales: null, error: traducirError(error) }
+  return { adicionales: data, error: null }
 }

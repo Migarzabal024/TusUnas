@@ -16,3 +16,4 @@ psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/aislamiento.sql
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/servicios_y_pagina.sql
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/agenda.sql
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/turnos.sql
+psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/adicionales.sql

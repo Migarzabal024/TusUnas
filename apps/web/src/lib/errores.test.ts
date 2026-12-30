@@ -15,9 +15,21 @@ describe('traducirError', () => {
     expect(traducirError({ message: 'demasiados_servicios' })).toMatch(/100 servicios/)
     expect(traducirError({ message: 'falta_servicio' })).toMatch(/al menos un servicio/)
     expect(traducirError({ message: 'publicada_sin_servicios' })).toMatch(/último servicio/)
+    expect(traducirError({ message: 'new row violates check constraint "servicios_duracion_min_check"' })).toMatch(
+      /Revisá los datos del servicio/,
+    )
+  })
+
+  it('traduce los errores de adicionales', () => {
     expect(
-      traducirError({ message: 'new row violates check constraint "servicios_duracion_min_check"' }),
-    ).toMatch(/Revisá los datos del servicio/)
+      traducirError({ message: 'duplicate key value violates unique constraint "adicionales_nombre_activo_unico"' }),
+    ).toMatch(/Ya tenés un adicional activo/)
+    expect(traducirError({ message: 'demasiados_adicionales' })).toMatch(/50 adicionales/)
+    expect(traducirError({ message: 'adicional_no_disponible' })).toMatch(/ya no está disponible/)
+    expect(traducirError({ message: 'turno_demasiado_largo' })).toMatch(/más de 8 horas/)
+    expect(traducirError({ message: 'new row violates check constraint "adicionales_precio_extra_check"' })).toMatch(
+      /Revisá los datos del adicional/,
+    )
   })
 
   it('traduce los errores de agenda y bloqueos', () => {
@@ -58,9 +70,9 @@ describe('traducirError', () => {
   })
 
   it('traduce límites de envío', () => {
-    expect(
-      traducirError(new Error('For security purposes, you can only request this after 45 seconds.')),
-    ).toMatch(/demasiados intentos/)
+    expect(traducirError(new Error('For security purposes, you can only request this after 45 seconds.'))).toMatch(
+      /demasiados intentos/,
+    )
   })
 
   it('traduce errores de red', () => {

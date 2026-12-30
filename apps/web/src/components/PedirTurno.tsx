@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import type { AdicionalDeTurno } from '../lib/adicionales'
 import { env } from '../lib/env'
 import { traducirError } from '../lib/errores'
 import { formatoFecha } from '../lib/agenda'
@@ -13,6 +14,7 @@ export interface TurnoPedido {
   servicio: string
   duracion_min: number
   precio: number
+  adicionales: AdicionalDeTurno[]
   inicio: string
   vence_en: string
 }
@@ -20,6 +22,8 @@ export interface TurnoPedido {
 interface Props {
   slug: string
   servicioId: string
+  /** Ids de los adicionales elegidos. */
+  adicionales: string[]
   /** AAAA-MM-DD */
   fecha: string
   /** HH:MM */
@@ -36,7 +40,17 @@ interface Props {
  * sesión anónima de Supabase (protegida con captcha si está configurado) que se
  * cierra apenas se hace el pedido.
  */
-export function PedirTurno({ slug, servicioId, fecha, hora, zona, alPedir, alCancelar, alNoDisponible }: Props) {
+export function PedirTurno({
+  slug,
+  servicioId,
+  adicionales,
+  fecha,
+  hora,
+  zona,
+  alPedir,
+  alCancelar,
+  alNoDisponible,
+}: Props) {
   const [nombre, setNombre] = useState('')
   const [telefono, setTelefono] = useState('')
   const [errores, setErrores] = useState<{ nombre?: string; telefono?: string }>({})
@@ -81,6 +95,7 @@ export function PedirTurno({ slug, servicioId, fecha, hora, zona, alPedir, alCan
         p_hora: hora,
         p_nombre: nombreLimpio,
         p_telefono: telefonoNormal,
+        p_adicionales: adicionales,
       })
       if (err) {
         setError(traducirError(err))
@@ -99,11 +114,18 @@ export function PedirTurno({ slug, servicioId, fecha, hora, zona, alPedir, alCan
   }
 
   return (
-    <form onSubmit={enviar} noValidate aria-label="Pedir turno" className="space-y-3 rounded-2xl border border-marca/40 p-4">
+    <form
+      onSubmit={enviar}
+      noValidate
+      aria-label="Pedir turno"
+      className="space-y-3 rounded-2xl border border-marca/40 p-4"
+    >
       <h3 className="font-semibold">
         Pedir turno: {formatoFecha(fecha)}, {hora}
       </h3>
-      <p className="text-xs text-apagado">Hora de {zona}. Solo necesitamos tu nombre y tu teléfono; no hace falta cuenta.</p>
+      <p className="text-xs text-apagado">
+        Hora de {zona}. Solo necesitamos tu nombre y tu teléfono; no hace falta cuenta.
+      </p>
       <div>
         <label htmlFor="pt-nombre" className="mb-1 block text-sm font-medium">
           Tu nombre
@@ -149,7 +171,9 @@ export function PedirTurno({ slug, servicioId, fecha, hora, zona, alPedir, alCan
           </p>
         )}
       </div>
-      {env.turnstileSiteKey && <Turnstile siteKey={env.turnstileSiteKey} onToken={setToken} reinicio={reinicioCaptcha} />}
+      {env.turnstileSiteKey && (
+        <Turnstile siteKey={env.turnstileSiteKey} onToken={setToken} reinicio={reinicioCaptcha} />
+      )}
       {error && <Aviso tipo="error">{error}</Aviso>}
       <div className="flex flex-col gap-2 sm:flex-row">
         <Boton type="submit" disabled={enviando}>

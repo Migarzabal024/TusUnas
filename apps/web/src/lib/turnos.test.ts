@@ -11,6 +11,7 @@ function turno(id: string, estado: Turno['estado'], inicioEn: number, venceEn: n
     servicio_nombre: 'Semipermanente',
     duracion_min: dur * 60,
     precio: 18000,
+    adicionales: [],
     inicio: iso(inicioEn),
     fin: iso(inicioEn + dur),
     estado,

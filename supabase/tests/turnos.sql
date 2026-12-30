@@ -255,8 +255,8 @@ reset role;
 
 select tests.ok(
   (select array_agg(k order by k) from jsonb_object_keys(current_setting('tests.r1')::jsonb) k)
-  = array['duracion_min', 'id', 'inicio', 'negocio', 'precio', 'servicio', 'vence_en'],
-  'T1 la clienta recibe solo id, negocio, servicio, duración, precio, inicio y vencimiento');
+  = array['adicionales', 'duracion_min', 'id', 'inicio', 'negocio', 'precio', 'servicio', 'vence_en'],
+  'T1 la clienta recibe solo id, negocio, servicio, adicionales, duración, precio, inicio y vencimiento');
 select tests.ok(current_setting('tests.r1')::jsonb ->> 'negocio' = 'Uñas de Carito'
   and current_setting('tests.r1')::jsonb ->> 'servicio' = 'Semipermanente', 'la respuesta trae el nombre del negocio y del servicio');
 select tests.ok(

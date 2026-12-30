@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { PaginaNegocio } from '../components/PaginaNegocio'
 import { Aviso, Boton } from '../components/ui'
 import { useNegocio } from '../context/NegocioContext'
-import { consultarServicios } from '../lib/consultas'
+import { consultarAdicionales, consultarServicios } from '../lib/consultas'
+import type { Adicional } from '../lib/adicionales'
 import { traducirError } from '../lib/errores'
 import { paginaDesdeNegocio } from '../lib/pagina'
 import type { Servicio } from '../lib/servicios'
@@ -12,22 +13,25 @@ import { supabase } from '../lib/supabase'
 export function MiPagina() {
   const { negocio, refrescar } = useNegocio()
   const [servicios, setServicios] = useState<Servicio[]>([])
+  const [adicionales, setAdicionales] = useState<Adicional[]>([])
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [trabajando, setTrabajando] = useState(false)
 
   const cargarServicios = useCallback(async () => {
-    const r = await consultarServicios()
+    const [r, a] = await Promise.all([consultarServicios(), consultarAdicionales()])
     if (r.servicios) setServicios(r.servicios)
     else if (r.error) setError(r.error)
+    if (a.adicionales) setAdicionales(a.adicionales)
   }, [])
 
   useEffect(() => {
     let vigente = true
-    void consultarServicios().then((r) => {
+    void Promise.all([consultarServicios(), consultarAdicionales()]).then(([r, a]) => {
       if (!vigente) return
       if (r.servicios) setServicios(r.servicios)
       else if (r.error) setError(r.error)
+      if (a.adicionales) setAdicionales(a.adicionales)
     })
     return () => {
       vigente = false
@@ -49,7 +53,11 @@ export function MiPagina() {
       void cargarServicios()
     } else {
       await refrescar()
-      setAviso(publicar ? 'Tu página ya está publicada. Cualquiera con el enlace la puede ver.' : 'Despublicaste tu página. Ya no la ve nadie.')
+      setAviso(
+        publicar
+          ? 'Tu página ya está publicada. Cualquiera con el enlace la puede ver.'
+          : 'Despublicaste tu página. Ya no la ve nadie.',
+      )
     }
     setTrabajando(false)
   }
@@ -115,7 +123,12 @@ export function MiPagina() {
         </div>
         {publicada && (
           <p className="mt-3 text-sm">
-            <a href={enlace} target="_blank" rel="noreferrer noopener" className="font-semibold text-marca-oscuro underline">
+            <a
+              href={enlace}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="font-semibold text-marca-oscuro underline"
+            >
               Ver mi página como la ve una clienta
             </a>
           </p>
@@ -126,7 +139,7 @@ export function MiPagina() {
         <h2 id="titulo-vista-previa" className="mb-3 text-sm font-semibold text-apagado">
           Así la ve una clienta
         </h2>
-        <PaginaNegocio pagina={paginaDesdeNegocio(negocio, servicios)} />
+        <PaginaNegocio pagina={paginaDesdeNegocio(negocio, servicios, adicionales)} />
       </section>
     </div>
   )

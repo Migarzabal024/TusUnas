@@ -20,6 +20,16 @@ export function traducirError(error: unknown): string {
   if (m.includes('nombre_invalido')) return 'El nombre debe tener entre 2 y 80 caracteres.'
   if (m.includes('sin_negocio')) return 'Tu cuenta todavía no tiene un negocio.'
   if (m.includes('servicios_nombre_activo_unico')) return 'Ya tenés un servicio activo con ese nombre.'
+  if (m.includes('adicionales_nombre_activo_unico')) return 'Ya tenés un adicional activo con ese nombre.'
+  if (m.includes('demasiados_adicionales'))
+    return 'Llegaste al máximo de 50 adicionales. Quitá alguno para agregar otro.'
+  if (m.includes('adicional_no_disponible')) {
+    return 'Alguno de los adicionales que elegiste ya no está disponible. Recargá la página y elegí de nuevo.'
+  }
+  if (m.includes('turno_demasiado_largo')) return 'Con esos adicionales el turno duraría más de 8 horas. Sacá alguno.'
+  if (m.includes('adicionales_') && m.includes('check')) {
+    return 'Revisá los datos del adicional: el nombre, el monto o el tiempo extra no son válidos.'
+  }
   if (m.includes('demasiados_servicios')) return 'Llegaste al máximo de 100 servicios. Quitá alguno para agregar otro.'
   if (m.includes('falta_servicio')) return 'Para publicar tu página cargá al menos un servicio.'
   if (m.includes('publicada_sin_servicios')) {

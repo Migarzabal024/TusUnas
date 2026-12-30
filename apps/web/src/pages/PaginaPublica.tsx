@@ -7,10 +7,7 @@ import type { PaginaPublica as Datos } from '../lib/pagina'
 import { supabase } from '../lib/supabase'
 
 type Estado =
-  | { tipo: 'cargando' }
-  | { tipo: 'error'; mensaje: string }
-  | { tipo: 'no-existe' }
-  | { tipo: 'ok'; pagina: Datos }
+  { tipo: 'cargando' } | { tipo: 'error'; mensaje: string } | { tipo: 'no-existe' } | { tipo: 'ok'; pagina: Datos }
 
 /** Página pública de un negocio: /:slug. No exige sesión. */
 export function PaginaPublica() {
@@ -23,7 +20,11 @@ export function PaginaPublica() {
       if (!vigente) return
       if (error) setResultado({ slug, estado: { tipo: 'error', mensaje: traducirError(error) } })
       else if (!data) setResultado({ slug, estado: { tipo: 'no-existe' } })
-      else setResultado({ slug, estado: { tipo: 'ok', pagina: data as Datos } })
+      else {
+        const pagina = data as Datos
+        // Si la base todavía no tiene los adicionales (falta ejecutar la migración), se muestra sin ellos.
+        setResultado({ slug, estado: { tipo: 'ok', pagina: { ...pagina, adicionales: pagina.adicionales ?? [] } } })
+      }
     })
     return () => {
       vigente = false

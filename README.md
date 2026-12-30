@@ -1,6 +1,6 @@
 # TusUñas — turnos para profesionales independientes
 
-**Estado:** MVP 1. Hitos 1.1 (cuenta y negocio), 1.2 (servicios y página pública) y 1.3 (agenda) aprobados. Hito 1.4 (pedido de turnos y calendario) aprobado. Hito 1.5 (adicionales y carga rápida de la semana) en construcción.
+**Estado:** MVP 1. Hitos 1.1 (cuenta y negocio), 1.2 (servicios y página pública) y 1.3 (agenda) aprobados. Hito 1.4 (pedido de turnos y calendario) aprobado. Hito 1.5 (adicionales y carga rápida de la semana) construido, en prueba.
 El producto se construye en 3 MVP y no se avanza al siguiente hito hasta que el anterior
 esté funcionando, probado y aprobado. Ver [`docs/plan-mvp.md`](docs/plan-mvp.md) y
 [`docs/hito-1-1.md`](docs/hito-1-1.md) y [`docs/hito-1-2.md`](docs/hito-1-2.md) y [`docs/hito-1-3.md`](docs/hito-1-3.md).
@@ -31,6 +31,7 @@ El prototipo anterior (etapas 1 y 2) quedó en la rama `prototipo-etapas-1-2`. E
    - `20261229010000_servicios_y_pagina.sql` (hito 1.2)
    - `20261229020000_agenda.sql` (hito 1.3)
    - `20261229030000_turnos.sql` (hito 1.4)
+   - `20261229040000_adicionales.sql` (hito 1.5)
 
    Si ya tenías cargados los primeros, ejecutá **solo los que falten**: ninguno borra nada.
 4. **Authentication → Sign In / Providers → Email**: activado, *Email OTP Length* en `6` y
@@ -175,6 +176,27 @@ Tené la página publicada, la agenda habilitada y algún horario cargado. Para 
 
 Pendiente antes de abrir al público (hito 1.7): captcha de Cloudflare Turnstile (clave pública `VITE_TURNSTILE_SITE_KEY` en Vercel;
 el secreto va en Supabase → Authentication → Attack Protection) y un SMTP propio. Ambos están fuera de este hito.
+
+## Lista de verificación del hito 1.5 (la hacés vos en el sitio real)
+
+Antes: en Supabase ejecutá `supabase/migrations/20261229040000_adicionales.sql` (Success) y esperá a que Vercel diga **Ready**.
+No hay nada nuevo para activar en Supabase.
+
+**Adicionales**
+- [ ] En **Servicios**, más abajo, aparece la sección **Adicionales**. Agregás "Diseño de uñas" con **$3000** y **+30 min**, y "Retiro de esmalte" con **$2000** y **+15 min**.
+- [ ] Probás uno sin monto ni tiempo: no te deja. Uno con el mismo nombre: no te deja. Uno solo con tiempo (monto vacío): sí.
+- [ ] Editás un monto y se guarda. **Quitás** uno, aparece en "Adicionales que ya no ofrezco" y lo **restaurás**.
+- [ ] En ventana privada, tu enlace: ves **Adicionales (opcional)** con casillas. Tildás uno y abajo dice el **total** (por ejemplo $ 21.000 · 1 h 30 min). Los horarios cambian: el último de cada rango se corre.
+- [ ] Pedís un turno con dos adicionales: la confirmación los nombra y dice el precio total y la duración.
+- [ ] En el panel (**Turnos** y el calendario) el turno dice "Semipermanente + Diseño de uñas + …" con duración y precio totales.
+- [ ] Otra clienta, en otra ventana privada, ve ocupado todo el rato del turno (servicio + adicionales).
+- [ ] Quitás un adicional del panel: la clienta deja de verlo, pero el turno ya pedido no cambia.
+
+**Carga rápida y bloqueos**
+- [ ] En **Agenda**, "Carga rápida de la semana" viene con **lunes a viernes** y **00:00 a 24:00**. Tocás **Cargar en los días elegidos**: los 5 días quedan cargados (si ya tenías horarios en alguno, te avisa y no carga ninguno: sacalos antes o destildá ese día).
+- [ ] En el calendario, tocás (celular) o arrastrás (compu) sobre un rato de un día de atención. Elegís **No atender (bloquear)**, ajustás las horas y **Bloquear este horario**: aparece rayado. Probás también **Todo el día**.
+- [ ] En ventana privada, ese día no ofrece los horarios bloqueados. Quitás el bloqueo tocándolo y vuelven.
+- [ ] Tocás la etiqueta de un horario rosa (arriba de su bloque) y **Quitar este horario** lo borra.
 
 ## Si algo falla
 

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CalendarioSemanal } from '../components/CalendarioSemanal'
+import { CargaRapida } from '../components/CargaRapida'
 import { EditorHorarios } from '../components/EditorHorarios'
 import { GestorBloqueos } from '../components/GestorBloqueos'
 import { Aviso, Boton } from '../components/ui'
 import { useNegocio } from '../context/NegocioContext'
 import type { Bloqueo, HorarioAtencion, ValorBloqueo } from '../lib/agenda'
 import { consultarBloqueos, consultarHorarios, consultarTurnos } from '../lib/consultas'
+import type { FilaHorario } from '../lib/cargaRapida'
 import type { Turno } from '../lib/turnos'
 import { traducirError } from '../lib/errores'
 import { supabase } from '../lib/supabase'
@@ -76,6 +78,16 @@ export function Agenda() {
 
   async function quitarHorario(id: string): Promise<string | null> {
     const { error: err } = await supabase.from('horarios_atencion').delete().eq('id', id)
+    if (err) return traducirError(err)
+    await cargar()
+    return null
+  }
+
+  async function cargarVarios(filas: FilaHorario[]): Promise<string | null> {
+    // Un solo pedido con todas las filas: la base las carga todas o ninguna.
+    const { error: err } = await supabase
+      .from('horarios_atencion')
+      .insert(filas.map((f) => ({ negocio_id: negocio!.id, ...f })))
     if (err) return traducirError(err)
     await cargar()
     return null
@@ -167,6 +179,7 @@ export function Agenda() {
             día (por ejemplo mañana y tarde). Acá también ves los turnos y los bloqueos.
           </p>
         </div>
+        <CargaRapida horarios={horarios} alCargar={cargarVarios} />
         <CalendarioSemanal
           horarios={horarios}
           bloqueos={bloqueos}
@@ -175,6 +188,7 @@ export function Agenda() {
           alAgregar={agregarHorario}
           alQuitar={quitarHorario}
           alQuitarBloqueo={quitarBloqueo}
+          alBloquear={crearBloqueo}
           alResponder={responderTurno}
         />
         <details className="rounded-2xl border border-linea bg-white p-4">

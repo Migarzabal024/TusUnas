@@ -1,3 +1,4 @@
+import { formatoExtra } from '../lib/adicionales'
 import { iniciales } from '../lib/pagina'
 import type { PaginaPublica } from '../lib/pagina'
 import { formatoDuracion, formatoPrecio } from '../lib/servicios'
@@ -37,6 +38,29 @@ export function PaginaNegocio({ pagina, conHorarios = false }: { pagina: PaginaP
             </ul>
           )}
         </section>
+
+        {/* Cuando la clienta ya puede elegir, los adicionales se ven en el formulario de turno. */}
+        {pagina.adicionales.length > 0 && !(conHorarios && pagina.agenda_habilitada) && (
+          <section aria-labelledby="titulo-adicionales">
+            <h2 id="titulo-adicionales" className="mb-3 font-semibold">
+              Adicionales
+            </h2>
+            <ul className="space-y-2">
+              {pagina.adicionales.map((a) => (
+                <li
+                  key={a.id}
+                  className="flex items-start justify-between gap-3 rounded-2xl border border-linea px-4 py-3 text-sm"
+                >
+                  <span className="min-w-0 font-medium">{a.nombre}</span>
+                  <span className="shrink-0 font-semibold text-marca-oscuro">
+                    {formatoExtra(a.precio_extra, a.duracion_extra_min)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-apagado">Los podés sumar a cualquier servicio al pedir tu turno.</p>
+          </section>
+        )}
 
         {pagina.agenda_habilitada ? (
           conHorarios ? (

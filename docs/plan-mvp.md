@@ -118,4 +118,4 @@ El hito 3.1 va primero a propósito: da valor sin costos de terceros. WhatsApp s
 ## 8. Estado
 
 - Plan aprobado el 29/12/2026. Decisiones P1 a P4 tomadas
-- Hito 1.1 aprobado el 29/12/2026. Hito 1.2 aprobado el 29/12/2026. Hito 1.3 aprobado el 29/12/2026. Hito 1.4 aprobado el 29/12/2026. Hito 1.5 en curso (adicionales y carga rápida de la semana): no se pasa al 1.6 hasta aprobar su puerta de calidad.
+- Hito 1.1 aprobado el 29/12/2026. Hito 1.2 aprobado el 29/12/2026. Hito 1.3 aprobado el 29/12/2026. Hito 1.4 aprobado el 29/12/2026. Hito 1.5 construido y en prueba (adicionales y carga rápida de la semana): no se pasa al 1.6 hasta su aprobación escrita.
